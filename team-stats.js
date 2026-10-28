@@ -1,0 +1,1 @@
+window.TSTAT={"at":1793180234807,"decisions":17,"ordersOpen":8,"ordersTotal":17};

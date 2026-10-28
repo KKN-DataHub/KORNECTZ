@@ -5,68 +5,239 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ออฟฟิศ KORNECTZ</title>
 <style>
-:root{--navy:#1B2A4A;--teal:#0d9488;--teal-soft:#E3F2F1;--gold:#d9a441;--page:#f4f5f2;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--hairline:rgba(11,11,11,.10)}
+:root{--navy:#1B2A4A;--teal:#0d9488;--teal-soft:#E3F2F1;--gold:#d9a441;--gold-soft:#faf1dc;--page:#f4f5f2;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--hairline:rgba(11,11,11,.10);--crit:#d03b3b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 'Sarabun',Tahoma,'Segoe UI',sans-serif;padding:16px}
-.wrap{max-width:1120px;margin:0 auto}
-.top{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start;margin-bottom:12px}
-.top .card{margin-bottom:0}
-@media (max-width:860px){.top{grid-template-columns:1fr}}
-h1{font-size:18px;color:var(--navy);margin:0 0 4px}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 'Sarabun',Tahoma,'Segoe UI',sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 24px}
+.topbar{background:var(--navy);color:#fff;margin:0 -16px 14px;padding:10px 16px}
+.topbar .in{max-width:1120px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.topbar h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
+.topbar .sp{flex:1}
+.chip{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.chip.ok{background:var(--teal)}
+.chip.warn{background:var(--gold);color:var(--navy)}
+.chip i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
 .sub{color:var(--ink2);font-size:12.5px;margin:0 0 12px}
 .card{background:var(--surface);border:1px solid var(--hairline);border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.04);padding:12px;margin-bottom:12px}
+.card h2{font-size:13.5px;margin:0 0 8px;color:var(--navy);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h2 small{font-weight:400;color:var(--muted);font-size:11.5px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;align-items:stretch;margin-bottom:12px}
+.top .card{margin-bottom:0}
+.mapcard{display:flex;flex-direction:column}
+.live{flex:1;margin-top:10px;border-top:1px solid var(--hairline);padding-top:8px;min-height:0;overflow:hidden}
+.live h2{margin:0 0 4px}
+.live li{padding:3px 0}
+.stepsrow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.stp{flex:1 1 150px;max-width:230px;border:1px solid var(--hairline);border-radius:8px;padding:7px 9px;background:#fff;position:relative;font-size:12.5px}
+.stp b{display:block;color:var(--navy);font-size:13px}
+.stp .n{display:inline-block;background:var(--navy);color:#fff;border-radius:50%;width:19px;height:19px;text-align:center;font-size:11px;line-height:19px;margin-right:5px}
+.stp small{display:block;color:var(--ink2);font-size:11.5px;margin-top:2px}
+.stp.hand{border-style:dashed;border-color:var(--gold);background:var(--gold-soft)}
+.stp:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;z-index:1}
+.legendf{margin-top:8px;font-size:12.5px}
+.legendf div{padding:4px 0;border-top:1px solid var(--hairline);display:flex;gap:8px}
+.legendf .b{flex:0 0 22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;text-align:center;line-height:22px;font-size:12px;font-weight:700}
+.legendf .b.d{background:#fff;color:var(--navy);border:2px dashed var(--navy);line-height:18px}
+.legendf small{display:block;color:var(--muted);font-size:11.5px}
+.syscards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.sc{border:1px solid var(--hairline);border-left:5px solid var(--muted);border-radius:8px;padding:8px 10px;background:#fff;font-size:12.5px}
+.sc h3{margin:0 0 4px;font-size:14px;color:var(--navy);display:flex;justify-content:space-between;gap:6px}
+.sc dl{margin:0}
+.sc dt{color:var(--muted);font-size:11px;margin-top:5px}
+.sc dd{margin:0;color:var(--ink)}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th,.tbl td{padding:5px 6px;border-top:1px solid var(--hairline);text-align:left;vertical-align:top}
+.tbl th{color:var(--muted);font-weight:600;font-size:11.5px;border-top:0}
+.tblwrap{overflow-x:auto}
+.gl h3{margin:12px 0 4px;font-size:13px;color:var(--navy)}
+.gl p,.gl li{font-size:12.5px;margin:3px 0}
+.gl ul{list-style:disc;padding-left:20px}
+.gl li{display:list-item;border:0;padding:1px 0}
+.warn{background:var(--gold-soft);border-radius:8px;padding:6px 10px;font-size:12.5px;margin:6px 0}
+@media (max-width:600px){.stp{max-width:none;flex:1 1 100%}.stp:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-14px;transform:translateX(-50%)}}
 .stage{position:relative;width:100%;aspect-ratio:480/300;border-radius:8px;overflow:hidden;background:#d3bf9d}
 canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .lbl{position:absolute;transform:translateX(-50%);font-size:clamp(7.5px,1.45vw,12px);line-height:1.15;text-align:center;color:#2b2230;font-weight:600;white-space:pre;text-shadow:0 0 2px #fff7e8,0 0 3px #fff7e8,0 0 4px #fff7e8}
 .lbl.off{color:#6b6760}
 .lbl.lite{color:#fff;text-shadow:0 0 2px #1B2A4A,0 0 3px #1B2A4A,0 0 4px #1B2A4A}
-.bubble{position:absolute;transform:translate(-50%,-100%);background:#fff;border:1px solid #2b2230;border-radius:6px;padding:1px 7px;font-size:clamp(9px,1.6vw,12px);white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 0 #2b2230}
-.status{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
-.dot.on{background:var(--teal)}
-.dot.idle{background:var(--gold)}
-ul{margin:8px 0 0;padding:0;list-style:none}
-li{padding:6px 0;border-top:1px solid var(--hairline);font-size:13px;display:flex;gap:8px;justify-content:space-between}
-li span:last-child{color:var(--muted);white-space:nowrap}
-.note{font-size:12px;color:var(--muted);margin:0}
+.bubble{position:absolute;transform:translate(-50%,-100%);background:#fff;border:1px solid #2b2230;border-radius:6px;padding:1px 7px;font-size:clamp(9px,1.6vw,12px);white-space:normal;width:max-content;max-width:46%;text-align:center;line-height:1.2;box-shadow:0 1px 0 #2b2230;pointer-events:none}
+.stage{cursor:pointer}
+.who{margin-top:10px;border:1px solid var(--hairline);border-left:5px solid var(--muted);border-radius:8px;padding:8px 10px;background:#fff;font-size:12.5px}
+.who[hidden]{display:none}
+.who .wh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.who .wh b{font-size:14px;color:var(--navy)}
+.who .wh .r{color:var(--muted);font-size:11.5px}
+.who .x{margin-left:auto;border:0;background:none;cursor:pointer;color:var(--muted);font-size:14px}
+.who dl{margin:4px 0 0}.who dt{color:var(--muted);font-size:11px;margin-top:6px}.who dd{margin:0}
+.who .ft{margin-top:8px;color:var(--muted);font-size:11px}
+.bubble.idle{opacity:.85;font-size:clamp(8px,1.3vw,10px);padding:0 5px;color:#6b6760}
+.bubble::after{content:'';position:absolute;left:50%;bottom:-4px;width:6px;height:6px;background:#fff;border:solid #2b2230;border-width:0 1px 1px 0;transform:translateX(-50%) rotate(45deg)}
+.note{font-size:12px;color:var(--muted);margin:6px 0 0}
 .bar{height:8px;background:var(--hairline);border-radius:4px;overflow:hidden;margin-top:2px}
 .bar i{display:block;height:100%;background:var(--teal)}
 .bar.hi i{background:var(--gold)}
-.bar.crit i{background:#d03b3b}
-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0}
-th,td{padding:4px 6px;border-top:1px solid var(--hairline);text-align:right;font-variant-numeric:tabular-nums}
-th:first-child,td:first-child{text-align:left}
-th{color:var(--ink2);font-weight:600}
-@media (max-width:600px){body{padding:10px}.sub{display:none}h1{font-size:16px}.lbl{font-size:8.5px}.bubble{font-size:10px}li{font-size:12px}table{font-size:11.5px}}
-@media print{body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+.bar.crit i{background:var(--crit)}
+.q{margin:7px 0;font-size:12.5px}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card h2.sec{margin:12px 0 6px;padding-top:10px;border-top:1px solid var(--hairline)}
+.card h2 a{color:var(--teal);font-weight:600}
+.tabs{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto}
+.tabs button{font:inherit;font-weight:600;border:1px solid var(--hairline);background:var(--surface);color:var(--ink2);padding:6px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+table.tok{width:100%;border-collapse:collapse;font-size:12px}
+.tok th,.tok td{padding:3px 4px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--hairline)}
+.tok th:first-child,.tok td:first-child{text-align:left}
+.tok th{color:var(--muted);font-weight:600;border-top:0}
+.fit{font-size:12.5px;line-height:1.45}
+.fit div{padding:2px 0}
+@media print{.pane{display:block !important}.tabs{display:none}}
+.money div{background:var(--gold-soft);border-radius:8px;padding:6px 8px}
+.money small{display:block;color:var(--ink2);font-size:11.5px}
+.money b{font-size:19px;color:var(--navy);font-variant-numeric:tabular-nums}
+.money span{font-size:11.5px;color:var(--ink2);margin-left:4px;font-variant-numeric:tabular-nums}
+.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.ag{border:1px solid var(--hairline);border-left:5px solid var(--muted);border-radius:8px;padding:7px 9px;background:#fff;min-width:0}
+.ag .h{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.ag b{font-size:13.5px}
+.ag .r{color:var(--ink2);font-size:11.5px}
+.ag .t{font-size:12px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap;border:1px solid var(--hairline);color:var(--ink2);background:#f4f5f2}
+.pill.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.pill.off{border-style:dashed;color:var(--muted)}
+.pill.gold{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.pill.red{background:var(--crit);color:#fff;border-color:var(--crit)}
+.ana{padding:6px 0;border-top:1px solid var(--hairline);font-size:12.5px}
+.ana .l{display:flex;justify-content:space-between;gap:8px}
+.ana .l b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ana small{display:block;color:var(--muted);font-size:11px}
+.ana .v{margin-top:3px;display:flex;gap:6px;align-items:flex-start}
+.ana .v span:last-child{color:var(--ink2);font-size:12px}
+.sumbox{background:var(--gold-soft);border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:4px}
+.sumbox b{color:var(--navy)}
+.ag.on{background:var(--teal-soft)}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid var(--hairline)}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:6px 0 2px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:12px}
+.cols h3{font-size:12.5px;margin:0 0 4px;color:var(--ink2)}
+.row{padding:4px 0;border-top:1px solid var(--hairline);font-size:12.5px}
+.row .l{display:flex;justify-content:space-between;gap:8px}
+.row .l span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.row .l span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.row small{color:var(--muted);font-size:11px}
+ul{margin:0;padding:0;list-style:none}
+li{padding:5px 0;border-top:1px solid var(--hairline);font-size:13px;display:flex;gap:8px;justify-content:space-between}
+li span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li span:last-child{color:var(--muted);white-space:nowrap}
+details{font-size:12px;color:var(--ink2);margin-top:6px}
+details a{color:var(--teal)}
+@media (max-width:860px){.top{grid-template-columns:1fr}}
+@media (max-width:600px){.wrap{padding:0 10px 18px}.topbar{margin:0 -10px 10px;padding:8px 10px}.topbar h1{font-size:15px}.sub{display:none}.lbl{font-size:8.5px}.bubble{font-size:10px}li{font-size:12px}.money b{font-size:17px}}
+@media print{body{background:#fff}.card{box-shadow:none;break-inside:avoid}.topbar{background:#fff;color:#000}.chip{border:1px solid #000;color:#000;background:#fff}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>ออฟฟิศ KORNECTZ</h1>
-  <p class="sub">วิลสันนั่งคุมที่โต๊ะกลาง · หัวหน้าแฟ้มของระบบที่มีงานเป็นคนลงมือ (จอสว่าง มือพิมพ์ มีเส้นทองจากโต๊ะวิลสัน) · ขยับจากสัญญาณ hook ไม่เรียกโมเดล ไม่เสียเครดิต</p>
+  <div class="topbar"><div class="in">
+    <h1>ออฟฟิศ KORNECTZ</h1>
+    <span class="chip" id="chipSys"><i></i><span>กำลังตรวจ</span></span>
+    <span class="chip" id="chipOn"><i></i><span>ออนไลน์ –</span></span>
+    <span class="chip" id="chipDec"><i></i><span>มติ –</span></span>
+    <span class="chip" id="chipOrd"><i></i><span>ใบสั่งค้าง –</span></span>
+    <span class="sp"></span>
+    <span class="chip" id="chipLive"><i></i><span>รอสัญญาณ</span></span>
+  </div></div>
+  <p class="sub">วิลสันนั่งคุมที่โต๊ะกลาง · หัวหน้าแฟ้มและผู้ช่วยที่มีงานจะ "ออนไลน์" (จอสว่าง มือพิมพ์ มีเส้นทองจากโต๊ะวิลสัน) · ขยับจากสัญญาณ hook ไม่เรียกโมเดล ไม่เสียเครดิต</p>
+
   <div class="top">
-    <div class="card">
-      <div class="stage" id="stage">
-        <canvas id="cv" width="480" height="300"></canvas>
-      </div>
+    <div class="card mapcard">
+      <div class="stage" id="stage"><canvas id="cv" width="480" height="300"></canvas></div>
+      <div class="who" id="who" hidden></div>
+      <div class="live" id="liveBox"></div>
     </div>
     <div class="card" id="credit">
-      <strong>เครดิต (ย่อ)</strong>
+      <h2>โควตา <small id="cWhen"></small></h2>
       <div id="cbars"></div>
-      <p class="note" id="cnote"></p>
+      <h2 class="sec">ต้นทุน <small>เทียบราคา API</small></h2>
+      <div class="money" id="cmoney"></div>
+      <h2 class="sec">โทเคน <small>วันนี้ · สะสม</small></h2>
+      <table class="tok" id="ctok"></table>
+      <h2 class="sec">โมเดลเหมาะกับงานไหม <small><a href="#" id="toModel">ดูทั้งหมด</a></small></h2>
+      <div id="cfit"></div>
+      <details><summary>หมายเหตุ</summary><p class="note" id="cnote"></p></details>
     </div>
   </div>
-  <div class="card">
-    <div class="status"><span class="dot" id="dot"></span><strong id="who">วิลสัน</strong><span id="what">รอสัญญาณ…</span></div>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button data-t="team" class="on" role="tab" aria-selected="true">ทีม</button>
+    <button data-t="cost" role="tab" aria-selected="false">ต้นทุน</button>
+    <button data-t="model" role="tab" aria-selected="false">โมเดลต่อ agent</button>
+    <button data-t="flow" role="tab" aria-selected="false">Flow งาน</button>
+    <button data-t="systems" role="tab" aria-selected="false">ระบบทั้งหมด</button>
+    <button data-t="folders" role="tab" aria-selected="false">โฟลเดอร์</button>
+    <button data-t="links" role="tab" aria-selected="false">เชื่อมต่อ</button>
+    <button data-t="law" role="tab" aria-selected="false">ธรรมนูญ</button>
+  </div>
+
+  <div class="card pane" data-pane="team">
+    <h2>สถานะทีม <small>เรียงตามสายข้อมูล · ออนไลน์ = กำลังทำงานอยู่</small></h2>
+    <div class="agents" id="agents"></div>
+  </div>
+
+  <div class="card pane" data-pane="cost">
+    <h2>ต้นทุน <small id="costWhen"></small></h2>
+    <div id="costTop"></div>
+    <div class="cols">
+      <div><h3>ตามระบบ / โปรเจกต์</h3><div id="bySys"></div></div>
+      <div><h3>ตามโมเดล</h3><div id="byModel"></div><h3 style="margin-top:10px">ตามวัน</h3><div id="byDay"></div></div>
+      <div><h3>ตามเซสชัน</h3><div id="bySess"></div></div>
+    </div>
+    <details><summary>หมายเหตุการคำนวณ</summary><p class="note" id="cnote2"></p></details>
+  </div>
+
+  <div class="card pane" data-pane="model">
+    <h2>เลือกโมเดลให้เหมาะกับงาน <small>วัดจากรูปแบบการทำงานจริง · ไม่ได้วัดคุณภาพ</small></h2>
+    <div id="anaSum"></div>
+    <div class="cols">
+      <div><h3>ตาม agent × โมเดล</h3><div id="anaRoles"></div></div>
+      <div><h3>งานที่ใช้เยอะสุด (ทีละงาน)</h3><div id="anaTasks"></div></div>
+    </div>
+    <details open><summary>สรุปของวิลสัน และข้อจำกัด</summary><p class="note" id="anaNote"></p></details>
+  </div>
+
+  <div class="card pane" data-pane="team">
+    <h2>ล็อก: ใครทำอะไร <small>ล่าสุดอยู่บนสุด</small></h2>
     <ul id="recent"></ul>
   </div>
-  <div class="card">
-    <strong>รายละเอียดเครดิต</strong>
-    <table id="ctab"></table>
-    <p class="note" id="cnote2"></p>
-  </div>
+
+  <div class="card pane" data-pane="flow"><h2>สายข้อมูลระหว่างระบบ <small>ลูกศรทึบ = ใช้ตามสายข้อมูล · เส้นประ = ยังไม่มี/เสนอ</small></h2><div id="gFlowSvg"></div><div class="legendf" id="gFlowLegend"></div></div>
+  <div class="card pane" data-pane="flow"><h2>Flow ทีม: คำสั่ง KORN ไปถึงการส่งงานยังไง <small>กรอบเส้นประทอง = มือ KORN</small></h2><div class="stepsrow" id="gTeamFlow"></div></div>
+  <div class="card pane" data-pane="flow"><h2>Flow โปรเจกต์หนึ่งงาน: ผ่านระบบไหนบ้าง <small>รหัสสถานะ S0 → CR</small></h2><div class="stepsrow" id="gProjFlow"></div><p class="note" id="gProjNote"></p></div>
+  <div class="card pane" data-pane="systems"><h2>ระบบทั้งหมดที่เกี่ยวข้อง <small>ข้อมูลจากสถานะ.md และทะเบียน · ตรวจ 28 ต.ค. 69</small></h2><div class="syscards" id="gSystems"></div><p class="note" id="gSysNote"></p></div>
+  <div class="card pane" data-pane="folders"><h2>โฟลเดอร์ระดับบน <small>0. BIG DATA</small></h2><div class="tblwrap"><table class="tbl" id="gTop"></table></div><p class="note" id="gTopNote"></p></div>
+  <div class="card pane" data-pane="folders"><h2>โฟลเดอร์ย่อยของแต่ละระบบ <small>กดเพื่อเปิด</small></h2><div id="gSubs"></div></div>
+  <div class="card pane" data-pane="links"><h2>Google Sheets / Apps Script <small>เชื่อมกับอะไร ทำไมต้องเชื่อม</small></h2><div class="tblwrap"><table class="tbl" id="gSheets"></table></div><div class="warn" id="gSheetsWarn"></div></div>
+  <div class="card pane" data-pane="links"><h2>GitHub <small>เว็บจริงอยู่ตรงไหน ใครอัปโหลด</small></h2><div class="tblwrap"><table class="tbl" id="gGit"></table></div><div class="warn" id="gGitWarn"></div></div>
+  <div class="card pane" data-pane="links"><h2>Firebase: ระบบล็อกอิน <small>โปรเจกต์ Wichakarn Flow เป็นศูนย์กลาง</small></h2><div class="gl" id="gFirebase"></div></div>
+  <div class="card pane" data-pane="law"><h2>ธรรมนูญงาน <small id="gLawVer"></small></h2><div class="gl" id="gLaw"></div></div>
   <p class="note" id="foot"></p>
+  <details>
+    <summary>หลักการออกแบบหน้านี้ (ปรับจากแหล่งสาธารณะ ไม่คัดลอก)</summary>
+    <p>ผมสรุปหลักการจากผลค้นหา (ไม่ได้เปิดอ่านทุกหน้าเต็ม) แล้วออกแบบใหม่ในธีม KORN ตามภาคผนวก G:
+      (1) อ่านสถานะรวมจบในไม่กี่วินาที ตัวเลขสำคัญอยู่บนสุด ·
+      (2) แต่ละส่วนประกอบมีแถวสถานะของตัวเอง เรียงตามทิศทางที่ข้อมูลไหล ·
+      (3) ภาพรวมก่อน แล้วค่อยลงรายละเอียดทีละชั้น ·
+      (4) เทียบของชนิดเดียวกัน ไม่ผสมหน่วย ·
+      (5) ต้นทุนแยกตามตัวขับ (output / cache) และตามส่วนงาน แสดงสัดส่วน ·
+      (6) บอกอายุของข้อมูลเสมอ</p>
+    <p>แหล่ง:
+      <a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE — Monitoring Distributed Systems</a> ·
+      <a href="https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/best-practices/">Grafana — dashboard best practices</a> ·
+      <a href="https://docs.datadoghq.com/extend/integrations/create-an-integration-dashboard/">Datadog — integration dashboard</a> ·
+      <a href="https://aws.amazon.com/blogs/aws-cloud-financial-management/aws-billing-and-cost-management-dashboards-introduces-managed-dashboards-for-instant-cloud-financial-visibility/">AWS — Billing and Cost Management dashboards</a> ·
+      <a href="https://www.metabase.com/dashboards/cloud-spend-overview">Metabase — cloud spend overview</a></p>
+  </details>
 </div>
 <script>
 // 480x300 logical pixels, hand-built pixel art (own design; style notes from public 3/4 top-down office tilesets:
@@ -79,7 +250,7 @@ var DESKS={
   d3:{x:192,y:100,head:'เดมมิ่ง',name:'Wichakarn'},
   d4:{x:264,y:100,head:'แกนต์',name:'Project Ctrl'},
   d5:{x:336,y:100,head:'แม็คอดัม',name:'Road Design'},
-  d6:{x:408,y:100,head:'อีสต์แมน',name:'BIM (รอ)',dim:true},
+  d6:{x:408,y:100,head:'อีสต์แมน',name:'BIM อาคาร'},
   hub:{x:240,y:190,head:'วิลสัน',name:'คุมงาน',wide:true},
   audit:{x:72,y:226,head:'ไนติงเกล',name:'ตรวจอิสระ'},
   helper:{x:408,y:226,head:'ฮอปเปอร์',name:'ผู้ช่วยชั่วคราว'}
@@ -90,7 +261,7 @@ var LOOKS={
   d3:{hair:'#9a9a9a',shirt:'#4a3aa7',skin:'#f1c9a0',acc:'tie'},
   d4:{hair:'#222222',shirt:'#d9a441',skin:'#d9a97c'},
   d5:{hair:'#a0522d',shirt:'#0891b2',skin:'#e6b78a',acc:'hardhat'},
-  d6:{hair:'#555555',shirt:'#9aa0a6',skin:'#f1c9a0'},
+  d6:{hair:'#555555',shirt:'#7c3aed',skin:'#f1c9a0'},
   audit:{hair:'#d9627a',shirt:'#f4f5f2',skin:'#f6d3b3',acc:'bun'},
   helper:{hair:'#4a2f1b',shirt:'#1B2A4A',skin:'#e6b78a',acc:'temp'},
   hub:{hair:'#1B2A4A',shirt:'#0d9488',skin:'#f1c9a0',acc:'tie2'}
@@ -178,6 +349,9 @@ var bg=document.createElement('canvas');bg.width=W;bg.height=H;var b=bg.getConte
   bc.forEach(function(c,i){R(b,400+i*8,12,6,14,c);R(b,400+i*8,34+(i%2),6,14-(i%2),bc[(i+3)%8])});
   plant(b,22,150);plant(b,458,150);plant(b,22,282);plant(b,458,282);
   R(b,160,158,160,76,OUT);R(b,162,160,156,72,'#d9a441');R(b,165,163,150,66,'#1B2A4A');R(b,172,170,136,52,'#22345c');
+  // meeting table (bottom centre): people walk here when a team meeting is on
+  R(b,189,257,102,25,OUT);R(b,190,258,100,12,'#c58b57');R(b,190,258,100,2,'#d9a46f');R(b,190,271,100,9,'#8a5a34');R(b,194,274,8,4,'#6b4326');R(b,278,274,8,4,'#6b4326');
+  [200,232,264].forEach(function(px){R(b,px,261,14,7,OUT);R(b,px+1,262,12,5,'#f7f8f9');R(b,px+3,264,8,1,'#9aa3ad')});
 })();
 // ---------- state / labels
 var state=null,tick=0,els={};
@@ -189,8 +363,100 @@ var bub=document.createElement('div');bub.className='bubble';stage.appendChild(b
 function person(k,act,seed,dim){
   var d=DESKS[k],lk=LOOKS[k],blink=((tick+seed*37)%300)<8;
   chair(d.x,d.y);
+  if(away(k))return;
   if(act)R(g,d.x-14,d.y-24,28,26,'rgba(217,164,65,.45)');
   drawBust(d.x-8,d.y-15+((act&&Math.floor(tick/8)%2)?1:0),lk,{blink:blink,alpha:dim?.55:0});
+}
+// ---------- walking actors. Everyone starts seated; a "want" per actor says where they should be, a lane-based router walks them there.
+// scenes (priority): team meeting > nightingale inspection tour > finished agent hands work to wilson > wilson visits busy desks > back to seat
+var LANE=150,SP=1.4,VISIT_MS=6000,DWELL_MS=4000,HAND_MS=14000;
+var AUDIT_STOPS=['d1','d2','d3','d4','d5','d6','hub'];
+var MSPOT={hub:[232,254],d1:[196,254],d2:[214,254],d3:[250,254],d4:[268,254],d5:[286,254],audit:[176,272],helper:[304,272],d6:[268,292]};
+var DEMO=(String(location.search).match(/demo=(\w+)/)||[])[1]||'';
+var ACT={},abub={},auditT0=0,auditCtl=0;
+function gate(k){var d=DESKS[k],sx=k==='hub'?50:(k==='helper')?-36:36;return {x:d.x+sx,y:d.y+(ROW.indexOf(k)>=0?14:2),kind:'gate',k:k}}
+function seatOf(k){var d=DESKS[k];return {x:d.x,y:d.y-2,kind:'seat',k:k}}
+for(var ak in DESKS){var s0=seatOf(ak);ACT[ak]={k:ak,x:s0.x,y:s0.y,kind:'seat',endKind:'seat',path:[],key:'home',want:null,pending:false,msg:'',carry:false}}
+function away(k){var a=ACT[k];return !!a&&(a.path.length>0||a.kind!=='seat')}
+function push(pts,x,y){var l=pts[pts.length-1];if(!l||l.x!==x||l.y!==y)pts.push({x:x,y:y})}
+function plan(a,dest){
+  var pts=[],gx;
+  if(Math.abs(a.x-dest.x)<1&&Math.abs(a.y-dest.y)<1){a.path=[];a.kind=dest.kind;a.endKind=dest.kind;return}
+  if(a.kind==='seat'){gx=gate(a.k).x;push(pts,gx,a.y);push(pts,gx,LANE)}
+  else if(a.kind==='gate'){push(pts,a.x,LANE)}
+  else if(a.kind==='table'){gx=a.x<240?146:334;push(pts,gx,a.y);push(pts,gx,LANE)}
+  if(dest.kind==='seat'){gx=gate(dest.k).x;push(pts,gx,LANE);push(pts,gx,dest.y);push(pts,dest.x,dest.y)}
+  else if(dest.kind==='gate'){push(pts,dest.x,LANE);push(pts,dest.x,dest.y)}
+  else{gx=dest.x<240?146:334;push(pts,gx,LANE);push(pts,gx,dest.y);push(pts,dest.x,dest.y)}
+  a.path=pts;a.endKind=dest.kind;
+}
+function sceneCtx(busy,T){
+  var c={T:T,busy:busy,tasks:(state&&state.tasks)||{},meeting:null,hand:{},anyHand:false};
+  var M=window.MEETING;if(M&&M.until>T)c.meeting=M;
+  var rc=(state&&state.recent)||[];
+  for(var i=0;i<rc.length;i++){var r=rc[i];if(r.ev==='SubagentStop'&&T-r.t<HAND_MS&&!(busy[r.desk]>T)&&r.desk!=='hub'&&MSPOT[r.desk]){c.hand[r.desk]=true;c.anyHand=true}}
+  if(DEMO==='meeting')c.meeting={topic:'ทดสอบโต๊ะประชุม'};
+  if(DEMO==='audit')busy=c.busy={audit:T+1e9};
+  if(DEMO==='control'){busy=c.busy={d1:T+1e9,d3:T+1e9};c.tasks={d1:'แก้แดชบอร์ด',d3:'ตรวจ Flow'}}
+  if(DEMO==='handoff'){c.hand.helper=true;c.anyHand=true}
+  if(busy.audit>T){if(!auditT0)auditT0=T}else auditT0=0;
+  return c;
+}
+function wanted(k,c){
+  var home={key:'home',dest:seatOf(k),msg:''};
+  if(!MSPOT[k])return home;
+  if(c.meeting){var sp=MSPOT[k];return {key:'meet',dest:{x:sp[0],y:sp[1],kind:'table',k:k},msg:k==='hub'?('ประชุมทีม'+(c.meeting.topic?' · '+c.meeting.topic:'')):''}}
+  if(k==='audit'&&c.busy.audit>c.T){var t=AUDIT_STOPS[Math.floor((c.T-auditT0)/DWELL_MS)%AUDIT_STOPS.length];return {key:'aud'+t,dest:gate(t),msg:'ตรวจ '+DESKS[t].head+' · '+DESKS[t].name}}
+  if(c.hand[k])return {key:'hand',dest:gate('hub'),msg:'ส่งงานวิลสัน',carry:true};
+  if(k==='hub'&&!c.anyHand){
+    var L=[];['d1','d2','d3','d4','d5','d6','helper'].forEach(function(t){if(c.busy[t]>c.T)L.push(t)});
+    if(L.length){var v=L[Math.floor(c.T/VISIT_MS)%L.length];return {key:'ctl'+v,dest:gate(v),msg:'คุมงาน · '+(c.tasks[v]||DESKS[v].name)}}
+  }
+  return home;
+}
+function stepActor(k,c){
+  var a=ACT[k],w=wanted(k,c);
+  if(a.key!==w.key){
+    a.key=w.key;a.want=w;a.msg=w.msg||'';a.carry=!!w.carry;
+    if(a.path.length){
+      var cut=-1;for(var i=0;i<a.path.length;i++){if(a.path[i].y===LANE){cut=i;break}}
+      if(cut>=0){a.path=a.path.slice(0,cut+1);a.endKind='lane'}
+      a.pending=true;
+    }else plan(a,w.dest);
+  }
+  if(a.path.length){
+    var p=a.path[0],dx=p.x-a.x,dy=p.y-a.y;
+    if(Math.abs(dx)+Math.abs(dy)<=SP){a.x=p.x;a.y=p.y;a.path.shift();if(!a.path.length)a.kind=a.endKind}
+    else{a.x+=dx?(dx>0?1:-1)*Math.min(SP,Math.abs(dx)):0;a.y+=dy?(dy>0?1:-1)*Math.min(SP,Math.abs(dy)):0}
+  }
+  if(!a.path.length&&a.pending){a.pending=false;plan(a,a.want.dest)}
+}
+function stepAll(c){for(var k in ACT)stepActor(k,c)}
+function actBub(k,txt,x,y){
+  var e=abub[k];if(!e){e=document.createElement('div');e.className='bubble';stage.appendChild(e);abub[k]=e}
+  if(!txt){e.style.display='none';return}
+  e.style.display='';e.textContent=txt;e.style.left=(x/W*100)+'%';e.style.top=(y/H*100)+'%';
+}
+var sbub={};
+function seatBub(k,txt,on){
+  var e=sbub[k];if(!e){e=document.createElement('div');stage.appendChild(e);sbub[k]=e}
+  if(!txt){e.style.display='none';return}
+  var d=DESKS[k];e.className='bubble'+(on?'':' idle');e.style.display='';e.textContent=txt;
+  e.style.left=(d.x/W*100)+'%';e.style.top=((d.y-17)/H*100)+'%';
+}
+function standingFig(a){
+  var lk=LOOKS[a.k],x=Math.round(a.x),y=Math.round(a.y),mv=a.path.length>0,f=Math.floor(tick/6)%2,l1=mv&&f?2:0,l2=mv&&!f?2:0;
+  R(g,x-8,y,16,2,'rgba(43,34,48,.25)');
+  R(g,x-6,y-11,5,11-l1,OUT);R(g,x-5,y-10,3,9-l1,'#3a3f4b');
+  R(g,x+1,y-11,5,11-l2,OUT);R(g,x+2,y-10,3,9-l2,'#3a3f4b');
+  drawBust(x-8,y-27,lk,{blink:((tick+a.k.length*37)%300)<8,alpha:0});
+  if(a.carry){R(g,x+7,y-18,8,10,OUT);R(g,x+8,y-17,6,8,'#f7f8f9');R(g,x+9,y-15,4,1,'#9aa3ad');R(g,x+9,y-12,4,1,'#9aa3ad')}
+}
+function drawStanding(){
+  var order=[];for(var k in ACT){if(away(k))order.push(ACT[k])}
+  order.sort(function(p,q){return p.y-q.y});
+  order.forEach(standingFig);
+  for(var k2 in ACT){var a=ACT[k2];actBub(k2,(away(k2)&&a.msg)?a.msg:'',a.x,a.y-29)}
 }
 function draw(){
   tick++;var frame=Math.floor(tick/8);
@@ -201,17 +467,13 @@ function draw(){
   var tgt=DESKS[deskId];
   var busy=(state&&state.busy)||{},nowT=Date.now();
   function on(k){return !!((busy[k]&&busy[k]>nowT)||(fresh&&deskId===k))}
-  // dotted lines: wilson assigns work to every desk that is working (several can be lit at once)
-  for(var bk in DESKS){
-    if(bk==='hub'||!on(bk))continue;
-    var bt=DESKS[bk],sx=240,sy=176,ex=bt.x,ey=bt.y+(ROW.indexOf(bk)>=0?26:-6);
-    for(var i=0;i<16;i++){var u=((i+tick/10)%16)/16;R(g,sx+(ex-sx)*u,sy+(ey-sy)*u,3,3,'#d9a441')}
-  }
+  // people walk instead of dotted lines: wilson visits busy desks, nightingale inspects one by one, finished agents hand work to wilson, all go to the meeting table
+  stepAll(sceneCtx(busy,nowT));
   ROW.forEach(function(k,i){
     var d=DESKS[k],act=on(k);
     person(k,act,i+1,d.dim);
     deskDraw(d.x,d.y,48,act,d.dim);laptop(d.x,d.y,act,d.dim);
-    if(act)hands(d.x,d.y,frame);
+    if(act&&!away(k))hands(d.x,d.y,frame);
   });
   // wilson (manager) at the central desk
   var hub=DESKS.hub,hubOn=fresh&&deskId==='hub';
@@ -219,13 +481,15 @@ function draw(){
   deskDraw(hub.x,hub.y,76,hubOn,false);laptop(hub.x-14,hub.y,hubOn,false);
   R(g,hub.x+14,hub.y+2,14,8,OUT);R(g,hub.x+15,hub.y+3,12,6,'#f7f8f9');R(g,hub.x+17,hub.y+5,8,1,'#9aa3ad');
   R(g,hub.x+30,hub.y+4,8,4,'#d9a441');
-  if(hubOn)hands(hub.x-14,hub.y,frame);
-  // nightingale + helper
+  if(hubOn&&!away('hub'))hands(hub.x-14,hub.y,frame);
+  // nightingale + helper (hopper)
   var au=DESKS.audit,auOn=on('audit');
-  person('audit',auOn,5,false);deskDraw(au.x,au.y,48,auOn,false);laptop(au.x,au.y,auOn,false);if(auOn)hands(au.x,au.y,frame);
+  person('audit',auOn,5,false);deskDraw(au.x,au.y,48,auOn,false);laptop(au.x,au.y,auOn,false);if(auOn&&!away('audit'))hands(au.x,au.y,frame);
   var he=DESKS.helper,heOn=on('helper');
-  if(heOn){person('helper',true,7,false);deskDraw(he.x,he.y,48,true,false);laptop(he.x,he.y,true,false);hands(he.x,he.y,frame)}
+  if(heOn){person('helper',true,7,false);deskDraw(he.x,he.y,48,true,false);laptop(he.x,he.y,true,false);if(!away('helper'))hands(he.x,he.y,frame)}
   else{person('helper',false,7,true);deskDraw(he.x,he.y,48,false,true)}
+  drawStanding();
+  lbl('meet',240,284,'โต๊ะประชุม','lite');
   for(var k in DESKS){
     var dd=DESKS[k],t,y;
     if(k==='helper'&&!heOn){t=dd.head+'\n'+dd.name+' · ว่าง';y=dd.y+30;lbl(k,dd.x,y,t,true);continue}
@@ -237,36 +501,483 @@ function draw(){
   if(fresh){txt=(TOOL[now.tool]||now.tool||'ทำงาน')+(now.file?' '+now.file:'')}
   else txt=state?'พัก':'รอสัญญาณ';
   bub.textContent=txt;
-  var bx=240,by=168;
-  if(fresh&&tgt){
-    if(deskId==='hub'){bx=360;by=196}
-    else{bx=Math.min(400,Math.max(70,tgt.x));by=tgt.y-28}
-  } else {bx=360;by=196}
-  bub.style.left=(bx/W*100)+'%';bub.style.top=(by/H*100)+'%';
+  // status bubble sits right above the head of whoever it describes (wilson when idle); hidden while that person is walking (walkers carry their own bubble)
+  var own=(fresh&&tgt)?deskId:'hub',od=DESKS[own]||DESKS.hub;
+  bub.style.display=away(own)?'none':'';
+  bub.style.left=(Math.min(420,Math.max(60,od.x))/W*100)+'%';bub.style.top=((od.y-17)/H*100)+'%';
+  // everyone seated gets a status over the head: task when busy, "ว่าง" when idle (the "own" person already has the main bubble above)
+  var tk2=(state&&state.tasks)||{};
+  for(var sk in DESKS){
+    if(sk==='hub'||sk===own)seatBub(sk,'');
+    else if(away(sk))seatBub(sk,'');
+    else{var bs=busy[sk]>nowT;seatBub(sk,bs?(tk2[sk]||'กำลังทำงาน'):'ว่าง',bs)}
+  }
   requestAnimationFrame(draw);
 }
-function ago(ms){var s=Math.round(ms/1000);return s<60?s+' วินาที':s<3600?Math.round(s/60)+' นาที':Math.round(s/3600)+' ชั่วโมง'}
-function render(){
-  var dot=document.getElementById('dot'),what=document.getElementById('what'),ul=document.getElementById('recent');
-  if(!state){dot.className='dot';what.textContent='ยังไม่มีสัญญาณ hook (ไฟล์สถานะยังไม่ถูกสร้าง)';return}
-  var n=state.now,fresh=(Date.now()-n.t<IDLE_MS)&&n.ev!=='Stop';
-  var names=[],bs=state.busy||{};
-  var tk=state.tasks||{};
-  for(var bk in bs){if(bs[bk]>Date.now()&&DESKS[bk])names.push(DESKS[bk].head+(tk[bk]?' ('+tk[bk]+')':''))}
-  dot.className='dot '+((fresh||names.length)?'on':'idle');
-  var d=DESKS[n.desk]||{name:n.desk};
-  var who=d.head?d.head+(d.name?' ('+d.name+')':''):d.name;
-  if(names.length){what.textContent='วิลสันคุมงาน · กำลังทำพร้อมกัน '+names.length+' คน: '+names.join(', ')+(fresh&&n.desk==='hub'?' · วิลสันลงมือเองด้วย':'')}
-  else what.textContent=fresh?(n.desk==='hub'?'คุมงานเอง · โต๊ะกลาง':'คุมงาน · '+who+' กำลังทำ'):'พัก · ล่าสุด '+ago(Date.now()-n.t)+'ที่แล้ว';
-  ul.textContent='';
-  state.recent.forEach(function(r){
-    var li=document.createElement('li'),a=document.createElement('span'),b2=document.createElement('span');
-    var dk=DESKS[r.desk]||{name:r.desk};
-    a.textContent=r.ev==='Stop'?'วิลสัน · จบรอบงาน':r.ev==='SubagentStop'?(dk.head||dk.name)+' · ส่งงานกลับ':(dk.head||dk.name)+' · '+(TOOL[r.tool]||r.tool)+(r.task?' · '+r.task:'')+(r.file?' · '+r.file:'');
-    b2.textContent=ago(Date.now()-r.t)+'ที่แล้ว';
-    li.appendChild(a);li.appendChild(b2);ul.appendChild(li);
+
+// ---------- panels (all text via textContent)
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function ago(ms){var s=Math.max(0,Math.round(ms/1000));return s<60?s+' วินาที':s<3600?Math.round(s/60)+' นาที':Math.round(s/3600)+' ชั่วโมง'}
+function fmt(n){return Number(n||0).toLocaleString('en-US')}
+function thaiTime(iso){var d=new Date(iso);return isNaN(d)?'ไม่ทราบ':d.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' น.'}
+function ageH(iso){return (Date.now()-new Date(iso).getTime())/3600000}
+var AGENTS=[
+  {k:'hub',n:'วิลสัน',r:'หัวหน้าทีม · คุมงาน'},
+  {k:'d1',n:'สโนว์',r:'Head · Big Data'},
+  {k:'d5',n:'แม็คอดัม',r:'Head · Road Design'},
+  {k:'d2',n:'แลง',r:'Head · CostBase'},
+  {k:'d3',n:'เดมมิ่ง',r:'Head · Wichakarn Flow'},
+  {k:'d4',n:'แกนต์',r:'Head · Project Control'},
+  {k:'d6',n:'อีสต์แมน',r:'Head · BIM อาคาร'},
+  {k:'audit',n:'ไนติงเกล',r:'ผู้ตรวจอิสระ'},
+  {k:'helper',n:'ฮอปเปอร์',r:'ผู้ช่วยชั่วคราว'}
+];
+function actText(r){return (TOOL[r.tool]||r.tool||'ทำงาน')+(r.task?' · '+r.task:'')+(r.file?' · '+r.file:'')}
+var onlineCount=0;
+function renderTeam(){
+  var box=document.getElementById('agents');box.textContent='';
+  var st=state||{},now=st.now,busy=st.busy||{},tk=st.tasks||{},rc=st.recent||[],T=Date.now();
+  var fresh=!!now&&(T-now.t<IDLE_MS)&&now.ev!=='Stop';
+  var nBusy=0;for(var b in busy){if(busy[b]>T)nBusy++}
+  var on=0,avail=0;
+  AGENTS.forEach(function(a){
+    var isOn=false,txt='',cls='',pill='ว่าง';
+    var last=null;for(var i=0;i<rc.length;i++){if(rc[i].desk===a.k&&rc[i].ev!=='Stop'){last=rc[i];break}}
+    if(a.off){pill='ยังไม่เปิดใช้';cls='off';txt=a.off}
+    else{
+      avail++;
+      if(a.k==='hub'){
+        isOn=(fresh&&now.desk==='hub')||nBusy>0;
+        if(nBusy>0)txt='คุมผู้ช่วย '+nBusy+' คน'+((fresh&&now.desk==='hub')?' · '+actText(now):'');
+        else if(isOn)txt=actText(now);
+      }else{
+        isOn=(busy[a.k]>T)||(fresh&&now.desk===a.k);
+        if(isOn)txt=tk[a.k]||((fresh&&now.desk===a.k)?actText(now):'กำลังทำงาน');
+      }
+      if(isOn){on++;pill='ออนไลน์';cls='on'}
+      else txt=last?'ว่าง · ล่าสุด '+ago(T-last.t)+'ที่แล้ว':'ว่าง · ยังไม่มีสัญญาณรอบนี้';
+    }
+    var tile=el('div','ag '+cls);
+    tile.style.borderLeftColor=(a.off?'#9aa0a6':(LOOKS[a.k]||{}).shirt||'#898781');
+    var h=el('div','h');
+    var nm=el('div');nm.appendChild(el('b','',a.n));nm.appendChild(el('div','r',a.r));
+    var pl=el('span','pill '+cls,(isOn?'● ':a.off?'– ':'○ ')+pill);
+    h.appendChild(nm);h.appendChild(pl);tile.appendChild(h);
+    tile.appendChild(el('div','t',txt));
+    box.appendChild(tile);
+  });
+  onlineCount=on;
+  setChip('chipOn',(on>0?'ok':''),'ออนไลน์ '+on+'/'+avail);
+}
+function setChip(id,cls,txt){var c=document.getElementById(id);c.className='chip'+(cls?' '+cls:'');c.lastChild.textContent=txt}
+function renderLog(){
+  var ul=document.getElementById('recent');ul.textContent='';
+  if(!state){return}
+  (state.recent||[]).forEach(function(r){
+    var li=el('li'),dk=DESKS[r.desk]||{name:r.desk},who=dk.head||dk.name;
+    var t=r.ev==='Stop'?'วิลสัน · จบรอบงาน':r.ev==='SubagentStop'?who+' · ส่งงานกลับ':who+' · '+actText(r);
+    li.appendChild(el('span','',t));li.appendChild(el('span','',ago(Date.now()-r.t)+'ที่แล้ว'));ul.appendChild(li);
   });
 }
+function renderLive(){
+  if(!state){setChip('chipLive','','ยังไม่มีสัญญาณ hook');return}
+  var a=Date.now()-state.now.t;
+  setChip('chipLive',a<IDLE_MS?'ok':'',(a<IDLE_MS?'สด · ':'พัก · ')+'สัญญาณล่าสุด '+ago(a)+'ที่แล้ว');
+}
+function render(){renderTeam();renderLog();renderLive();renderLiveBox();renderSys();renderStats();renderWho()}
+// ---------- click a person in the scene -> panel with live status, latest work and open orders
+var SELK=null;
+function renderStats(){var t=window.TSTAT;if(!t)return;setChip('chipDec','','มติ '+t.decisions);setChip('chipOrd',t.ordersOpen>0?'warn':'ok','ใบสั่งค้าง '+t.ordersOpen+'/'+t.ordersTotal)}
+function pickActor(cx,cy){
+  var r=cv.getBoundingClientRect(),x=(cx-r.left)/r.width*W,y=(cy-r.top)/r.height*H,best=null,bd=1e9;
+  for(var k in ACT){
+    var a=ACT[k],ax,y0,y1;
+    if(away(k)){ax=a.x;y0=a.y-30;y1=a.y}else{var d=DESKS[k];ax=d.x;y0=d.y-18;y1=d.y+22}
+    if(Math.abs(x-ax)<=(away(k)?10:22)&&y>=y0&&y<=y1){var dd=Math.abs(x-ax)+Math.abs(y-(y0+y1)/2);if(dd<bd){bd=dd;best=k}}
+  }
+  return best;
+}
+stage.addEventListener('click',function(e){var k=pickActor(e.clientX,e.clientY);SELK=(k&&k!==SELK)?k:null;renderWho()});
+function plain(s){return String(s||'').replace(/\*\*|`/g,'').replace(/\s+/g,' ').trim()}
+function renderWho(){
+  var b=document.getElementById('who');if(!b)return;
+  var ag=null;AGENTS.forEach(function(a){if(a.k===SELK)ag=a});
+  if(!ag){b.hidden=true;return}
+  var st=state||{},T=Date.now(),busy=st.busy||{},tk=st.tasks||{},rc=st.recent||[],nw=st.now;
+  var fresh=!!nw&&(T-nw.t<IDLE_MS)&&nw.ev!=='Stop';
+  var isOn=ag.k==='hub'?(fresh&&nw.desk==='hub'):((busy[ag.k]>T)||(fresh&&nw.desk===ag.k));
+  b.textContent='';b.hidden=false;b.style.borderLeftColor=(LOOKS[ag.k]||{}).shirt||'#898781';
+  var h=el('div','wh');h.appendChild(el('b','',ag.n));h.appendChild(el('span','r',ag.r));
+  h.appendChild(el('span','pill '+(isOn?'on':''),isOn?'● ออนไลน์':'○ ว่าง'));
+  var x=el('button','x','✕');x.setAttribute('aria-label','ปิด');x.addEventListener('click',function(e){e.stopPropagation();SELK=null;renderWho()});h.appendChild(x);b.appendChild(h);
+  var dl=document.createElement('dl');
+  function row(t,v){dl.appendChild(el('dt','',t));dl.appendChild(el('dd','',v))}
+  row('ตอนนี้',isOn?(tk[ag.k]||((fresh&&nw.desk===ag.k)?actText(nw):'กำลังทำงาน')):(away(ag.k)&&ACT[ag.k].msg?ACT[ag.k].msg:'ว่าง'));
+  var mine=[];for(var i=0;i<rc.length&&mine.length<3;i++){var r=rc[i];if(r.desk===ag.k&&r.ev!=='Stop')mine.push((r.ev==='SubagentStop'?'ส่งงานกลับ':actText(r))+' · '+ago(T-r.t)+'ที่แล้ว')}
+  row('งานล่าสุด',mine.length?mine.join('\n'):'ยังไม่มีสัญญาณรอบนี้');
+  dl.lastChild.style.whiteSpace='pre-line';
+  var T2=window.TSTAT,od=[];
+  if(T2&&T2.orders){T2.orders.forEach(function(o){if(o.head===ag.n&&!o.done)od.push(o.id+' · '+plain(o.task)+' — '+plain(o.status).slice(0,90))})}
+  row('ใบสั่งที่ถืออยู่',(T2&&T2.orders)?(od.length?od.join('\n'):'ไม่มีใบสั่งค้าง'):T2?'ไม่แสดงในเวอร์ชันเว็บ':'ยังไม่มีข้อมูลใบสั่ง');
+  dl.lastChild.style.whiteSpace='pre-line';
+  b.appendChild(dl);
+  b.appendChild(el('div','ft','สถานะต่อสดจากสัญญาณ hook · ใบสั่งอ่านจาก งานที่แจก.md ณ '+(T2?thaiTime(T2.at):'—')+' (ไม่ใช่ภาพนิ่ง แต่ใบสั่งจะเก่าถ้ายังไม่รันสคริปต์)'));
+}
+function pollStats(){loadState('team-stats.js',function(){renderStats();renderWho()},function(){})}
+
+// ---------- credit + cost
+var SYSLBL={'chat':'คุย/วางแผน (ไม่ผูกระบบ)','team-central':'ทีม/ระบบกลาง (ออฟฟิศ ธรรมนูญ hook)'};
+function modelName(m){return String(m).replace('claude-','').replace(/-(\d+)-(\d+)$/,' $1.$2').replace(/^./,function(c){return c.toUpperCase()})}
+function thb(c,usd){return '฿'+fmt(Math.round(usd*c.fx))}
+function usd2(u){return '$'+Number(u||0).toFixed(2)}
+function barRow(c,label,sub,usd,tot,n){
+  var row=el('div','row'),l=el('div','l');
+  l.appendChild(el('span','',label));l.appendChild(el('span','',thb(c,usd)+' · '+usd2(usd)));
+  row.appendChild(l);
+  var bar=el('div','bar'),fill=el('i');fill.style.width=(tot>0?Math.min(100,usd/tot*100):0)+'%';bar.appendChild(fill);row.appendChild(bar);
+  var pct=tot>0?Math.round(usd/tot*100):0;
+  row.appendChild(el('small','',pct+'% · '+sub));
+  return row;
+}
+function fill(id,c,items,labelFn,subFn){
+  var box=document.getElementById(id);box.textContent='';
+  (items||[]).forEach(function(x){box.appendChild(barRow(c,labelFn(x),subFn(x),x.usd,c.total.usd))});
+}
+function renderSys(){/* placeholder, replaced by renderUsage via window.USAGE */renderUsage()}
+function short(n){n=Number(n||0);if(n>=1e9)return (n/1e9).toFixed(1)+'B';if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e3)return (n/1e3).toFixed(1)+'K';return String(n)}
+function renderTok(C,t){
+  var tb=document.getElementById('ctok');tb.textContent='';
+  function row(cells,head){var tr=document.createElement('tr');cells.forEach(function(c){tr.appendChild(el(head?'th':'td','',c))});tb.appendChild(tr)}
+  var T=C.total;t=t||{msgs:0,out:0,inp:0,cw:0,cr:0};
+  row(['','วันนี้','สะสม'],true);
+  row(['ข้อความ',fmt(t.msgs),fmt(T.msgs)]);
+  row(['output',short(t.out),short(T.out)]);
+  row(['cache เขียน',short(t.cw),short(T.cw)]);
+  row(['cache อ่าน',short(t.cr),short(T.cr)]);
+  row(['อินพุตใหม่',short(t.inp),short(T.inp)]);
+}
+function renderFit(C){
+  var box=document.getElementById('cfit');box.textContent='';box.className='fit';
+  var A=C.analysis;if(!A){box.textContent='ยังไม่มีข้อมูลวิเคราะห์';return}
+  var gp=0,gpS=0,flag=0,flagN=0,under=0,fit=0,few=0;
+  (A.roles||[]).forEach(function(x){
+    if(x.role==='general-purpose'&&/opus/.test(x.model)){gp+=x.usd;gpS+=x.usdSonnet}
+    if(x.verdict==='under-verify'||x.verdict==='under-write')under++;
+    else if(/^fit/.test(x.verdict))fit++;else if(x.verdict==='few')few++;
+  });
+  (A.tasks||[]).forEach(function(x){if(x.verdict==='over'||x.verdict==='watch-opus'){flag+=x.usd-x.usdSonnet;flagN++}});
+  box.appendChild(el('div','','เหมาะแล้ว '+fit+' กลุ่ม · ต่ำไป '+under+' กลุ่ม · ข้อมูลน้อย '+few));
+  box.appendChild(el('div','','ควรลอง Sonnet: '+flagN+' งาน · ประหยัดราว '+usd2(flag)+' ('+thb(C,flag)+')'));
+  box.appendChild(el('div','','ผู้ช่วยทั่วไปบน Opus: '+usd2(gp)+' → Sonnet '+usd2(gpS)));
+}
+function renderUsage(){
+  var U=window.USAGE,bx=document.getElementById('cbars'),mn=document.getElementById('cmoney'),nt=document.getElementById('cnote');
+  bx.textContent='';mn.textContent='';
+  var sys='ok',sysTxt='ปกติ';
+  if(!U){nt.textContent='ยังไม่มีไฟล์เครดิต (.claude/state/usage-state.js) — บอกวิลสันให้รีเฟรชเครดิต';setChip('chipSys','warn','ต้องระวัง · ไม่มีข้อมูลเครดิต');return}
+  var P=U.plan||{},C=U.cost,notes=[];
+  (P.windows||[]).forEach(function(w){
+    var past=Date.parse(w.resetsAt)<Date.now();
+    var q=el('div','q'),pc=w.percentUsed;
+    q.appendChild(el('div','',w.label.replace('5-hour limit','5 ชั่วโมง').replace('Weekly - all models','สัปดาห์ · ทุกโมเดล').replace('Weekly - Fable','สัปดาห์ · Fable')+' · ใช้ '+pc+'% · '+(past?'⚠ เลยเวลารีเซ็ตแล้ว ตัวเลขเก่า':'รีเซ็ต '+thaiTime(w.resetsAt))));
+    var bar=el('div','bar'+(pc>=90?' crit':pc>=70?' hi':'')),f=el('i');f.style.width=Math.min(100,pc)+'%';bar.appendChild(f);q.appendChild(bar);bx.appendChild(q);
+    if(pc>=80||past){sys='warn';sysTxt='ต้องระวัง'}
+  });
+  if(P.extraUsage)notes.push('ใช้เกินแผน: '+(P.extraUsage.enabled?'เปิด':'ปิด')+' · '+P.extraUsage.spent+' '+P.extraUsage.currency);
+  if(P.capturedAt)document.getElementById('cWhen').textContent='อ่าน '+thaiTime(P.capturedAt);
+  if(P.capturedAt){notes.push('โควตาอ่านเมื่อ '+thaiTime(P.capturedAt)+(ageH(P.capturedAt)>6?' ⚠ เก่ากว่า 6 ชม.':''));if(ageH(P.capturedAt)>6){sys='warn';sysTxt='ต้องระวัง'}}
+  if(C){
+    var d=new Date(),key=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),today=0,todayRow=null;
+    (C.byDay||[]).forEach(function(x){if(x.k===key){today=x.usd;todayRow=x}});
+    renderTok(C,todayRow);renderFit(C);
+    var m1=el('div'),m2=el('div');
+    m1.appendChild(el('small','','วันนี้'));var b1=el('b','',thb(C,today));m1.appendChild(b1);m1.appendChild(el('span','',usd2(today)));
+    m2.appendChild(el('small','','สะสม '+(C.byDay||[]).length+' วัน'));m2.appendChild(el('b','',thb(C,C.total.usd)));m2.appendChild(el('span','',usd2(C.total.usd)));
+    mn.appendChild(m1);mn.appendChild(m2);
+    notes.push('เงิน = มูลค่าเทียบราคา API ไม่ใช่ยอดเรียกเก็บ');
+    renderCost(C);
+  }
+  nt.textContent=notes.join(' · ');
+  setChip('chipSys',sys,'ระบบทีม: '+sysTxt);
+}
+var ROLELBL={wilson:'วิลสัน (แชตหลัก)','general-purpose':'ผู้ช่วยทั่วไป (general-purpose)',nightingale:'ไนติงเกล',lang:'แลง',snow:'สโนว์',deming:'เดมมิ่ง',gantt:'แกนต์',mcadam:'แม็คอดัม',eastman:'อีสต์แมน',hopper:'ฮอปเปอร์','claude-code-guide':'ผู้ช่วยตอบเรื่อง Claude Code',unknown:'ไม่ทราบ'};
+var VERD={
+  over:['gold','ใช้เกินตัว?','อ่าน/ค้นเป็นหลัก เขียนน้อย ข้อความสั้น — ลอง Sonnet'],
+  'watch-opus':['gold','ควรลอง Sonnet','เขียนน้อย — ถ้าผลสรุป/ตรวจไม่แย่ลงบน Sonnet ให้เปลี่ยน'],
+  'fit-opus':['','เหมาะ','งานลงมือเขียน/แก้เยอะ ใช้ Opus คุ้ม'],
+  'fit-verify':['','เหมาะ','ผู้ตรวจอิสระต้องการเหตุผลลึก คง Opus'],
+  'under-verify':['red','ต่ำไป','งานตรวจอิสระไม่ควรใช้โมเดลที่เล็กกว่า Opus'],
+  'check-up':['gold','เฝ้าดู','งานยาวและเขียนหนักบน Sonnet — ถ้ามีงานถูกตีกลับบ่อย ลอง Opus'],
+  'fit-sonnet':['','เหมาะ','Sonnet พอสำหรับรูปแบบงานนี้'],
+  'under-write':['red','ต่ำไป','Haiku ไม่ควรแก้ไฟล์'],
+  'fit-haiku':['','เหมาะ','งานเบา Haiku พอ'],
+  few:['off','ข้อมูลน้อย','ยังมีไม่ถึง 5 ข้อความ ตัดสินไม่ได้']
+};
+function mixTxt(x){var n=x.msgs||1;function p(v){return Math.round(v/n*100)+'%'}return 'อ่าน '+p(x.read)+' · รัน '+p(x.run)+' · เขียน '+p(x.write)+' · พูด '+p(x.text)+' · เฉลี่ย '+fmt(x.avgOut)+' โทเคน/ข้อความ'}
+function anaRow(C,x,isTask){
+  var row=el('div','ana'),l=el('div','l');
+  var name=isTask?(x.task||'(ไม่มีชื่อ)'):(ROLELBL[x.role]||x.role);
+  l.appendChild(el('b','',name));l.appendChild(el('span','',thb(C,x.usd)+' · '+usd2(x.usd)));row.appendChild(l);
+  row.appendChild(el('small','',(isTask?(ROLELBL[x.role]||x.role)+' · ':'')+modelName(x.model)+' · '+fmt(x.msgs)+' ข้อความ · '+mixTxt(x)));
+  var v=VERD[x.verdict]||VERD.few,vv=el('div','v');
+  vv.appendChild(el('span','pill '+v[0],v[1]));
+  var alt='';
+  if(/opus/.test(x.model)){var d=x.usd-x.usdSonnet;alt=' · ถ้าใช้ Sonnet '+usd2(x.usdSonnet)+' (ประหยัด '+usd2(d)+')'}
+  else if(/sonnet/.test(x.model)){var d2=x.usdOpus-x.usd;alt=' · ถ้าใช้ Opus '+usd2(x.usdOpus)+' (เพิ่ม '+usd2(d2)+')'}
+  vv.appendChild(el('span','',v[2]+alt));row.appendChild(vv);
+  return row;
+}
+function renderAna(C){
+  var A=C.analysis;if(!A)return;
+  var rb=document.getElementById('anaRoles'),tb=document.getElementById('anaTasks'),sm=document.getElementById('anaSum');
+  rb.textContent='';tb.textContent='';sm.textContent='';
+  (A.roles||[]).forEach(function(x){rb.appendChild(anaRow(C,x,false))});
+  (A.tasks||[]).forEach(function(x){tb.appendChild(anaRow(C,x,true))});
+  var gp=0,gpS=0,flag=0,flagN=0;
+  (A.roles||[]).forEach(function(x){if(x.role==='general-purpose'&&/opus/.test(x.model)){gp+=x.usd;gpS+=x.usdSonnet}});
+  (A.tasks||[]).forEach(function(x){if(x.verdict==='over'||x.verdict==='watch-opus'){flag+=x.usd-x.usdSonnet;flagN++}});
+  var box=el('div','sumbox');
+  box.appendChild(el('div','','ผู้ช่วยทั่วไป (general-purpose) รันบน Opus ตามตัวแม่ '+usd2(gp)+' · ถ้าเป็น Sonnet '+usd2(gpS)+' → ประหยัดได้ราว '+usd2(gp-gpS)+' ('+thb(C,gp-gpS)+')'));
+  box.appendChild(el('div','','งานที่ถูกตีว่าเกินตัว/ควรลอง Sonnet: '+flagN+' งาน (ในรายการงานเยอะสุด) ประหยัดได้ราว '+usd2(flag)+' ('+thb(C,flag)+')'));
+  sm.appendChild(box);
+  document.getElementById('anaNote').textContent='วิลสันสรุป 28 ต.ค. 69: (1) ผู้ช่วย general-purpose ควรสั่ง model:sonnet ตอนเรียก ตามนโยบาย K-12 ยกเว้นงานแก้โค้ดที่ซับซ้อน · (2) ไนติงเกลคง Opus · (3) งานอ่านล้วน (audit, ไนติงเกลตรวจหน่อย) Sonnet น่าจะพอ · (4) ยังไม่พบหลักฐานว่าต่ำไป แต่ "ไม่พบ" ไม่ใช่ "ไม่มี" เพราะยังไม่มีชุดทดสอบเทียบผลงานเดียวกันบน 2 โมเดล (ม.7) · ตัวตัดสินเป็นกฎง่าย ๆ จากสัดส่วนเครื่องมือและความยาวคำตอบ ไม่ได้วัดความถูกต้อง · ใช้ราคาต่อโทเคนจริงคำนวณ "ถ้าเปลี่ยนโมเดล" โดยสมมุติว่าจำนวนโทเคนเท่าเดิม (จริง ๆ โมเดลต่างกันอาจใช้โทเคนไม่เท่ากัน)';
+}
+function renderCost(C){
+  renderAna(C);
+  document.getElementById('costWhen').textContent='อ่านเมื่อ '+thaiTime(C.readAt)+(ageH(C.readAt)>6?' ⚠ เก่า':'');
+  var top=document.getElementById('costTop');top.textContent='';
+  var T=C.total,parts=[['output',T.usdOut,'#0d9488'],['cache เขียน',T.usdCw,'#d9a441'],['cache อ่าน',T.usdCr,'#1B2A4A'],['อินพุตใหม่',T.usdIn,'#9aa0a6']];
+  var st=el('div','stack');parts.forEach(function(p){var s=el('i');s.style.width=(T.usd>0?p[1]/T.usd*100:0)+'%';s.style.background=p[2];st.appendChild(s)});top.appendChild(st);
+  var lg=el('div','legend');parts.forEach(function(p){var s=el('span','',p[0]+' '+usd2(p[1])+' ('+(T.usd>0?Math.round(p[1]/T.usd*100):0)+'%)');s.style.setProperty('--c',p[2]);lg.appendChild(s)});top.appendChild(lg);
+  top.appendChild(el('div','note','ข้อความ '+fmt(T.msgs)+' · output '+fmt(T.out)+' โทเคน · อ่าน cache '+fmt(T.cr)+' · เขียน cache '+fmt(T.cw)+' · ตัวขับต้นทุนหลักคือ cache (เขียน+อ่าน) เพราะทุกข้อความอ่านบริบทเดิมซ้ำ'));
+  fill('bySys',C,C.bySystem,function(x){return SYSLBL[x.k]||x.k},function(x){return fmt(x.msgs)+' ข้อความ · output '+fmt(x.out)});
+  fill('byModel',C,C.byModel,function(x){return modelName(x.k)},function(x){return fmt(x.msgs)+' ข้อความ · output '+fmt(x.out)});
+  fill('byDay',C,C.byDay,function(x){return x.k},function(x){return fmt(x.msgs)+' ข้อความ · output '+fmt(x.out)});
+  fill('bySess',C,C.bySession,function(x){return x.k},function(x){return fmt(x.msgs)+' ข้อความ · output '+fmt(x.out)});
+  var n=[];
+  n.push('ราคาต่อล้านโทเคนจาก .claude/state/pricing.json ('+C.pricingAsOf+') · '+C.fxNote);
+  n.push('ระบบ/โปรเจกต์ = เดาจากพาธไฟล์ในเครื่องมือที่เรียก ไม่ใช่ป้ายที่ระบบติด · "คุย/วางแผน" คือรอบที่ไม่แตะไฟล์');
+  n.push('สมมุติฐาน: cache เขียนแบบ 1 ชม. คิด 2 เท่าของอินพุต (ไม่ได้ระบุในแหล่งราคา) · Haiku ใช้ราคาช่วงพรอมต์ ≤100K');
+  n.push(C.planNote);
+  n.push(C.scope);
+  if(C.unknownModels&&C.unknownModels.length)n.push('⚠ โมเดลที่ไม่มีราคา (คิดเป็น 0): '+C.unknownModels.join(', '));
+  document.getElementById('cnote2').textContent=n.join(' · ');
+}
+
+// ================= คู่มือระบบ (เนื้อหาคงที่ สรุปจากไฟล์จริง 28 ต.ค. 69 · แก้เมื่อโครงสร้างเปลี่ยน) =================
+var SVGNS='http://www.w3.org/2000/svg';
+// SC = ผลสแกนโฟลเดอร์จริง (.claude/state/scan-state.js → window.SCAN) · GUIDE_CHECKED = เวลาที่วิลสันตรวจเนื้อหาคงที่ของแท็บเหล่านี้ครั้งล่าสุด
+var SC=null,GUIDE_CHECKED='2026-10-28T15:05:00+07:00';
+function scanSys(title){if(!SC)return null;var k=String(title).split(' ·')[0].trim();for(var i=0;i<SC.systems.length;i++){if(SC.systems[i].dir===k)return SC.systems[i]}return null}
+function shortTime(iso){var d=new Date(iso);return isNaN(d)?'—':d.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' น.'}
+function sv(tag,at,txt){var e=document.createElementNS(SVGNS,tag);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;return e}
+var FLOWN={bd:{x:80,y:70,t:'Big Data',h:'สโนว์',c:'#2a78d6'},rd:{x:260,y:70,t:'Road Design',h:'แม็คอดัม',c:'#0891b2'},cb:{x:440,y:70,t:'CostBase',h:'แลง',c:'#eb6834'},fl:{x:620,y:70,t:'Wichakarn Flow',h:'เดมมิ่ง',c:'#4a3aa7'},bim:{x:260,y:235,t:'BIM อาคาร',h:'อีสต์แมน',c:'#7c3aed'},pc:{x:620,y:235,t:'Project Control',h:'แกนต์',c:'#d9a441'}};
+var FLOWE=[
+ [1,'bd','rd',0,'สายทาง ระยะ สถานี แนว GIS','roadCode + station',''],
+ [2,'rd','cb',0,'ปริมาณงานถอดจากแบบ','quantity.takeoff · itemCode + ช่วงสถานี',''],
+ [3,'bim','cb',1,'ปริมาณจากโมเดลอาคาร','ชิ้นติด itemCode','ยังไม่เริ่ม: โฟลเดอร์ 00.6 ว่าง รอ ADR-009'],
+ [4,'cb','fl',0,'ใบประมาณราคาส่งเสนอ/ตรวจ','estimate.snapshot · estimateId@rev',''],
+ [5,'fl','pc',0,'ผลเสนอ ตรวจ อนุมัติ','projectId + revision',''],
+ [6,'cb','pc',0,'ใบประมาณที่ใช้เป็นฐานสัญญา','estimate.snapshot (Project Control รับตาม integration.schema.json)',''],
+ [7,'rd','pc',0,'แบบส่งต่อ','design.handoff (รับตาม integration.schema.json)','ไม่ได้วาดเส้น (เส้นซ้อนกัน) แต่มีในสัญญา'],
+ [8,'bd','pc',0,'บริบทสายทาง','road.context (รับตาม integration.schema.json)','ไม่ได้วาดเส้น (เส้นซ้อนกัน) แต่มีในสัญญา'],
+ [9,'pc','bd',0,'ผลงานจริง as-built / ประวัติโครงการ','projectId + fy (Big Data เป็นเจ้าของข้อมูลประวัติ รับจาก Project Control)',''],
+ [10,'pc','cb',1,'ราคาจริงจากสัญญา (ราคาต่อหน่วยย้อนหลัง)','itemCode + fy + ชนิดงาน','ยังไม่มี: ชุดข้อมูล D17 / ADR-012 เสนอเท่านั้น']
+];
+function flowSvg(){
+  var box=document.getElementById('gFlowSvg');box.textContent='';
+  var s=sv('svg',{viewBox:'0 0 740 330',role:'img','aria-label':'แผนผังสายข้อมูลระหว่างระบบ',style:'width:100%;height:auto;display:block'});
+  var defs=sv('defs',{});var mk=sv('marker',{id:'arr',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'});mk.appendChild(sv('path',{d:'M0,0 L10,5 L0,10 z',fill:'#52514e'}));defs.appendChild(mk);s.appendChild(defs);
+  var HW=62,HH=24;
+  function edgePt(a,b,off){var dx=b.x-a.x,dy=b.y-a.y,L=Math.sqrt(dx*dx+dy*dy)||1,nx=-dy/L,ny=dx/L;var t=Math.min(dx?HW/Math.abs(dx):1e9,dy?HH/Math.abs(dy):1e9);return {x:a.x+dx*t+nx*off,y:a.y+dy*t+ny*off}}
+  var badges=[];
+  FLOWE.forEach(function(e){
+    if(e[0]===7||e[0]===8)return;
+    var a=FLOWN[e[1]],b=FLOWN[e[2]],at={fill:'none',stroke:'#52514e','stroke-width':'2','marker-end':'url(#arr)'};if(e[3])at['stroke-dasharray']='6 4';
+    var mx,my;
+    if(e[0]===9){at.d='M620,263 L620,308 L80,308 L80,98';mx=350;my=308}
+    else{var off=(e[0]===6)?9:(e[0]===10)?-9:0;var p1=edgePt(a,b,off),p2=edgePt(b,a,off);at.d='M'+p1.x+','+p1.y+' L'+p2.x+','+p2.y;var tt=(e[0]===6)?0.3:(e[0]===10)?0.7:0.5;mx=p1.x+(p2.x-p1.x)*tt;my=p1.y+(p2.y-p1.y)*tt}
+    s.appendChild(sv('path',at));badges.push([e,mx,my]);
+  });
+  for(var k in FLOWN){var n=FLOWN[k],g=sv('g',{});
+    var r=sv('rect',{x:n.x-HW,y:n.y-HH,width:HW*2,height:HH*2,rx:8,fill:'#ffffff',stroke:n.c,'stroke-width':'3'});if(n.dash)r.setAttribute('stroke-dasharray','5 3');g.appendChild(r);
+    g.appendChild(sv('text',{x:n.x,y:n.y-3,'text-anchor':'middle','font-size':'13','font-weight':'700',fill:'#1B2A4A'},n.t));
+    g.appendChild(sv('text',{x:n.x,y:n.y+13,'text-anchor':'middle','font-size':'10.5',fill:'#52514e'},'Head: '+n.h));
+    s.appendChild(g)}
+  badges.forEach(function(b){var g=sv('g',{});g.appendChild(sv('circle',{cx:b[1],cy:b[2],r:11,fill:b[0][3]?'#ffffff':'#1B2A4A',stroke:'#1B2A4A','stroke-width':'2'}));g.appendChild(sv('text',{x:b[1],y:b[2]+4,'text-anchor':'middle','font-size':'12','font-weight':'700',fill:b[0][3]?'#1B2A4A':'#ffffff'},String(b[0][0])));s.appendChild(g)});
+  box.appendChild(s);
+  var lg=document.getElementById('gFlowLegend');lg.textContent='';
+  FLOWE.forEach(function(e){var row=el('div'),bd=el('span','b'+(e[3]?' d':''),String(e[0]));var tx=el('div');
+    tx.appendChild(el('b','',FLOWN[e[1]].t+' → '+FLOWN[e[2]].t+' · '+e[4]));tx.appendChild(el('small','','รหัส: '+e[5]+(e[6]?' · '+e[6]:'')));row.appendChild(bd);row.appendChild(tx);lg.appendChild(row)});
+}
+function stepsRow(id,arr){var box=document.getElementById(id);box.textContent='';arr.forEach(function(s,i){var d=el('div','stp'+(s.hand?' hand':''));var b=el('b');b.appendChild(el('span','n',String(i+1)));b.appendChild(document.createTextNode(s.t));d.appendChild(b);d.appendChild(el('small','',s.d));box.appendChild(d)})}
+function kvCard(cls,color,title,pill,rows){var c=el('div','sc');c.style.borderLeftColor=color;var h=el('h3');h.appendChild(el('span','',title));h.appendChild(el('span','pill '+cls,pill));c.appendChild(h);var dl=el('dl');rows.forEach(function(r){dl.appendChild(el('dt','',r[0]));dl.appendChild(el('dd','',r[1]))});c.appendChild(dl);return c}
+function tbl(id,head,rows){var t=document.getElementById(id);t.textContent='';var tr=document.createElement('tr');head.forEach(function(h){tr.appendChild(el('th','',h))});t.appendChild(tr);rows.forEach(function(r){var x=document.createElement('tr');r.forEach(function(c){x.appendChild(el('td','',c))});t.appendChild(x)})}
+function ulist(parent,title,items){parent.appendChild(el('h3','',title));var u=document.createElement('ul');items.forEach(function(i){u.appendChild(el('li','',i))});parent.appendChild(u)}
+function renderGuide(){
+  flowSvg();
+  stepsRow('gTeamFlow',[
+    {t:'KORN สั่ง/พิมพ์ไอเดีย',d:'สั่งวิลสันที่เดียว ไม่ต้องสั่งรายแชต (ม.10)'},
+    {t:'วิลสันคิด คุยหลักการ',d:'ไอเดียที่ตกผลึกลงคิวนัดประชุม · เรื่องด่วนทำทันที'},
+    {t:'เขียนใบสั่ง',d:'โฟลเดอร์ที่แตะได้ · ไฟล์ที่อ่าน · เกณฑ์ผ่าน · ห้ามแตะ ทีม\\*'},
+    {t:'ลงมือ',d:'วิลสันทำเอง หรือแจก agent ประจำแฟ้ม/ผู้ช่วย (พร้อมกันไม่เกิน 3)'},
+    {t:'ตรวจกับไฟล์จริง',d:'md5 · ด่านผ่านกี่จากกี่ · บอกเวลาที่ตรวจ (ม.9)'},
+    {t:'ไนติงเกลตรวจซ้ำ',d:'เมื่อตัวเลขที่ออกนอกระบบเปลี่ยน (ม.6) · ไม่เห็นงานระหว่างทาง'},
+    {t:'ปล่อยรุ่น',d:'สำรองรุ่นเดิมไป 99. Backup · เขียนใหม่ · เทียบ md5 · จดสถานะ.md (ม.8)'},
+    {t:'มือ KORN',d:'ขึ้นเว็บ · Deploy Apps Script · กดอนุญาต Chrome · แก้ Estimate · อนุมัติตัวเลข',hand:1},
+    {t:'ตรวจหน้าจริง รายงาน',d:'อ่านรุ่นจากเว็บจริงกลับมาเทียบ แล้วสรุปให้ KORN'}
+  ]);
+  stepsRow('gProjFlow',[
+    {t:'Big Data',d:'ทะเบียนสายทาง คำของบ (roadCode · fy) — ชั้นความละเอียด 5 ประมาณจากราคาย้อนหลัง'},
+    {t:'Road Design / BIM',d:'ถอดปริมาณจากแบบ (quantity.takeoff · itemCode) — สถานะ S0 ร่าง'},
+    {t:'CostBase',d:'ประมาณราคา ตรงไฟล์ Estimate 100% — S0 → S3 ส่งตรวจ'},
+    {t:'Wichakarn Flow',d:'เสนอ ตรวจ อนุมัติ — S4 รออนุมัติ → A1 ประกาศใช้',hand:1},
+    {t:'Project Control',d:'สัญญา แผน ผลงาน เบิกจ่าย ตรวจรับ ค่า K — CR ผลงานจริง'},
+    {t:'Big Data (วนกลับ)',d:'เก็บประวัติโครงการ as-built (projectId + fy) ใช้ทำคำของบปีถัดไป'}
+  ]);
+  document.getElementById('gProjNote').textContent='ขึ้นสถานะ A (ประกาศใช้เป็นราคากลาง) ต้องให้ KORN อนุมัติก่อน (ม.6) · ตัวเลขที่ยังไม่ถึง A ห้ามใช้เป็นราคากลาง · รหัสร่วมที่ส่งต่อกัน: roadCode · station · fy · budgetType · projectId · itemCode · estimateId@rev · eventId (ม.2)';
+
+  var S=document.getElementById('gSystems');S.textContent='';
+  S.appendChild(kvCard('on','#2a78d6','Big Data (00.1)','Head สโนว์',[
+    ['ทำอะไร','แดชบอร์ดสายทางขอนแก่น: ทะเบียนสายทาง GIS สะพาน คำของบ ประวัติโครงการ สัญญา'],
+    ['รุ่น/เว็บจริง','v31.95 ทั้งบนเครื่องและเว็บจริง (ตรวจ 28 ต.ค. 15:04 · SHA-256 ตรงกันทั้งไฟล์ 8,658,441 ไบต์ · เว็บแก้ล่าสุด 14:17 น.) · kkn-datahub.github.io/Bigdata'],
+    ['เจ้าของข้อมูล','D01–D05: ทะเบียนสายทาง · ชั้น GIS · จุดอ้างอิงบนสาย · คำของบรายปี · ประวัติโครงการ'],
+    ['อ่านจาก','Google Sheets · QGIS Master + Raw Data ผ่าน Power Query'],
+    ['ล็อกอิน','ด่านล็อกอินใน Code.gs + Firebase ของโปรเจกต์ Wichakarn Flow (ใช้ร่วม)'],
+    ['ค้าง','คู่มือการใช้งาน.pdf ยังเป็น v31.94 · BD-004 ฟอนต์แผนที่ A3 · BD-005 CPMS อ่านสถานี · สถานะ.md ของ 00.1 ยังเขียนว่าเว็บเป็น v31.93 (เก่า)']]));
+  S.appendChild(kvCard('on','#0891b2','Road Design (00.5)','Head แม็คอดัม',[
+    ['ทำอะไร','ถอดปริมาณงานบำรุง-ปลอดภัย · แบบ 3 มิติงานบำรุงทาง · ส่งออก CAD (UTM 48N, EPSG:32648)'],
+    ['รุ่น/ที่อยู่','artifact v5 (26 ต.ค.) บน claude.ai · ไฟล์ใน 01. ระบบ เป็นสำเนาซอร์ส เปิดจากเครื่องแล้วฐานข้อมูลประวัติไม่ทำงาน'],
+    ['เจ้าของข้อมูล','D06 ปริมาณงานถอดจากแบบ (quantity.takeoff)'],
+    ['อ่านจาก','ฐานข้อมูลประวัติ แท็บ Y_69 · ชั้น GIS จาก Big Data'],
+    ['ค้าง','RD-002 ตรวจผ่านรอส่งสำเนาลง 00.5 · ค่าสมมุติ: ความกว้างผิวทาง ราคาชุดงาน itemCode ชั่วคราว']]));
+  S.appendChild(kvCard('on','#eb6834','CostBase (00.2)','Head แลง',[
+    ['ทำอะไร','คลังราคาวัสดุ + หน้าประมาณราคา + หน้าโครงการ · เครื่องยนต์คิดราคาตามไฟล์ Estimate'],
+    ['รุ่น/เว็บจริง','v8.45 ทั้งบนเครื่องและเว็บจริง (ตรวจ 28 ต.ค. 15:04 · SHA-256 ตรงกันทั้งไฟล์ 2,092,149 ไบต์ · เว็บแก้ล่าสุด 13:57 น.) · Code.gs บนชีทยังไม่ได้ตรวจ ตามสถานะ.md ยังรุ่น 33 รอ Deploy รุ่น 35 · kkn-datahub.github.io/CostBase'],
+    ['เจ้าของข้อมูล','D08 คลังราคา · D10 ราคาน้ำมันที่ใช้เลือกช่วง · D13 ใบประมาณราคา (อยู่ IndexedDB เครื่องเดียว)'],
+    ['รับจาก','ปริมาณจาก Road Design/BIM · ราคา TPSO (ดึงรายเดือนด้วยสคริปต์บนเครื่อง KORN) · ไฟล์ Estimate (มือ KORN)'],
+    ['ล็อกอิน','ผู้ดูแลใช้รหัส (รหัสเดิมหลุดในเว็บ 8.39–8.43 รอ KORN เปลี่ยน) · แผน Firebase อยู่ใน AUTH-PLAN ยังไม่ได้เขียนโค้ด'],
+    ['ค้าง','Deploy Code.gs 35 (รอ KORN) · เปลี่ยนรหัสผู้ดูแล · CB-004 แผนที่ Esri ปล่อย 8.46 · CB-005']]));
+  S.appendChild(kvCard('on','#4a3aa7','Wichakarn Flow (00.3)','Head เดมมิ่ง',[
+    ['ทำอะไร','เสนอ ตรวจ อนุมัติ ติดตามงาน (สร้างใน Codex) · คำนวณสายงานวิกฤต (cpm.mjs)'],
+    ['รุ่น/ที่อยู่','หน้าเว็บ 24 ต.ค. บน chatgpt.site · ในเครื่องมี index.html + cpm.mjs · app-frame.html กับ manifest ยังไม่ได้ (Chrome ติด) · ตรวจ 28 ต.ค. 15:04: เว็บตอบ 200 ขนาดหน้าแรก 9,453 ไบต์เท่าไฟล์ในเครื่อง แต่ SHA-256 ต่าง (เว็บฉีดสคริปต์ Cloudflare เพิ่ม) จึงยืนยันไม่ได้ว่าตรงทุกไบต์'],
+    ['เจ้าของข้อมูล','D14 การเสนอ อนุมัติ ผู้ตรวจ (Firestore)'],
+    ['ล็อกอิน','Firebase Authentication + Firestore เป็นแกนกลางของทั้งทีม'],
+    ['ค้าง','WF-001 ธีม Flow — ซอร์สไม่ครบ 4 ไฟล์ ต้องมือ KORN · ยังไม่มีธรรมนูญย่อย']]));
+  S.appendChild(kvCard('on','#d9a441','Project Control (00.4)','Head แกนต์',[
+    ['ทำอะไร','ควบคุมสัญญาและผลงาน: แผน เบิกจ่าย ตรวจรับ ค่า K รายงาน CPMS'],
+    ['รุ่น/ที่อยู่','artifact v5 (PC-002 ตรวจผ่าน รอส่งสำเนาลง 00.4) บน claude.ai'],
+    ['เจ้าของข้อมูล','D16 สัญญา แผน ผลงาน เบิกจ่าย ตรวจรับ (Google Sheets ผ่าน Apps Script)'],
+    ['รับสัญญา','road.context · estimate.snapshot · design.handoff (integration.schema.json)'],
+    ['ล็อกอิน','4 บทบาทใน Apps Script ของตัวเอง (ยังแยกจาก Firebase — ADR-007 เสนอรวม)'],
+    ['ค้าง','สัญญาบางส่วนยังอยู่ใน Master ของ Big Data (FactContract) ต้องย้ายเจ้าของ · BD-005']]));
+  S.appendChild(kvCard('on','#7c3aed','BIM อาคาร (00.6)','เปิดใช้ 28 ต.ค.',[
+    ['ทำอะไร','แบบจำลองข้อมูลอาคาร: ชิ้นติด itemCode ถอด BOQ จากโมเดล เข้า CostBase'],
+    ['สถานะ','KORN สั่งเปิดใช้ 28 ต.ค. 69 (ADR-009) · โฟลเดอร์ 00.6 ยังว่าง ยังไม่มีงานเริ่ม · Head อีสต์แมน'],
+    ['ของเดิม','artifact BIM แฟลต 24 ยูนิต + อาคารเก็บพัสดุ (D07) ชิ้นยังไม่มี itemCode'],
+    ['ค้าง','BIM-002 ฟอนต์ 3 ชิ้น (เสร็จ 2/3) · BIM-001 โครงข้อมูลชิ้น']]));
+  var DIRS=['00.1 BIG DATA','00.5 ROAD DESIGN','00.2 COSTBASE','00.3 WICHAKARN FLOW','00.4 PROJECT CONTROL','00.6 BIM'];
+  Array.prototype.forEach.call(S.children,function(card,i){
+    var sy=scanSys(DIRS[i]);if(!sy)return;var dl=card.querySelector('dl');var tot=0;sy.subs.forEach(function(q){tot+=q.files});
+    var newer=sy.statusMtime&&Date.parse(sy.statusMtime)>Date.parse(GUIDE_CHECKED);
+    dl.appendChild(el('dt','','สถานะ.md (สแกนจากดิสก์)'));
+    dl.appendChild(el('dd','','แก้ล่าสุด '+shortTime(sy.statusMtime)+' · ไฟล์ในระบบ '+fmt(tot)+(newer?' · ⚠ ใหม่กว่าที่ผังตรวจ ข้อมูลในการ์ดอาจเก่า':'')));
+  });
+  document.getElementById('gSysNote').textContent='ตรวจกับของจริง 28 ต.ค. 15:04: เว็บ Big Data v31.95 และ CostBase 8.45 ตรงไฟล์ในเครื่องทั้งไฟล์ (SHA-256) · เว็บ Flow ขนาดตรงแต่ยืนยัน SHA ไม่ได้ · จำนวนไฟล์/เวลาแก้ล่าสุดของโฟลเดอร์สแกนจากดิสก์จริง · ส่วนที่ไม่ได้ตรวจ: เนื้อหาใน Google Sheets / Firestore · Code.gs บนชีท · artifact Project Control/Road Design (ไม่ได้เปิดดู ใช้ข้อมูลจาก สถานะ.md) · สารบัญระบบ (00. สารบัญระบบ.md) แก้ให้ตรงของจริงแล้ว 28 ต.ค. 69 (ธรรมนูญฉบับ 5 · มี 00.6 · รุ่นเว็บจริง)';
+
+  tbl('gTop',['โฟลเดอร์/ไฟล์','เก็บอะไร','แก้ได้ไหม'],[
+    ['00. ธรรมนูญกลาง.md','กฎกลาง 10 มาตรา + ภาคผนวก A–J (ฉบับ 5)','แก้ด้วยการออกฉบับใหม่ (เลขฉบับ +1)'],
+    ['00. สารบัญระบบ.md','แผนที่โฟลเดอร์ระบบและรุ่น','วิลสันเขียน'],
+    ['00. ทะเบียนชุดข้อมูล.md','17 ชุดข้อมูล D01–D17: เจ้าของ ที่อยู่ ความสด ผู้ใช้ต่อ ชั้นความลับ','วิลสันเขียน'],
+    ['00. ทะเบียนของจากภายนอก.md','โค้ด ฟอนต์ แผนที่ ข้อมูลจากภายนอก X01–X18 พร้อมสัญญาอนุญาตและไฟ 3 สี','วิลสันเขียน'],
+    ['00.1 – 00.6','โฟลเดอร์ระบบ 6 ระบบ (ดูแท็บ ระบบทั้งหมด)','แต่ละ Head แตะได้เฉพาะของตัวเอง'],
+    ['01. Dash Board','ต้นฉบับเดิมของ Big Data / Project_Control / Presentation_R8 และไฟล์นำเสนอ .pptx 4 ไฟล์','ห้ามลบ'],
+    ['02. Master','DRR_KK_Master.xlsx · QGIS Master.qgz · ไฟล์ Estimate หลายรุ่น · สคริปต์ build_activity_segments.py · HANDOFF_QGIS_Progress.md','ห้ามแก้/ย้าย (Power Query + QGIS ชี้พาธนี้)'],
+    ['03. Raw Data','DRR KK GIS Road.xlsx · GIS Layers Export · GPX Tracking · PointDRRKhonkaen.csv · Query_*.txt','ห้ามแก้/ย้าย'],
+    ['99. Backup','รุ่นเก่าของไฟล์กลาง เช่น ธรรมนูญกลาง · ทะเบียน · claude-code (สำรอง CLAUDE.md)','ห้ามลบ'],
+    ['Claude outputs','ไฟล์ที่ Claude ทำไว้เดิม — มีไฟล์ชื่อซ้ำของจริงแต่เป็นรุ่นเก่า v30.9','ห้ามใช้'],
+    ['ฮอปเปอร์','โฟลเดอร์งานองค์ความรู้/สรุป PDF ของ hopper: 01. ใส่ไฟล์ตรงนี้ · 02. สรุป · 03. องค์ความรู้ · 99. Backup · สารบัญ.md · README.md'+(SC&&SC.hopper?' (ตอนนี้: '+SC.hopper.subs.map(function(q){return q.name.replace(/^\d+\. /,'')+' '+q.files}).join(' · ')+')':''),'เขียนได้เฉพาะ hopper (และวิลสันตอนตรวจ)'],
+    ['ทีม','ที่ทำงานของทีม Claude Code: สำเนาบอร์ดงาน มติ ออฟฟิศ.html แดชบอร์ดทีม.html เว็บออฟฟิศ','วิลสันเขียนคนเดียว'],
+    ['.claude','agent '+(SC?SC.agents.length:8)+' ตัว'+(SC?' ('+SC.agents.join(', ')+')':'')+' · hook · สคริปต์ · สถานะ (office-state, usage-state, scan-state, pricing, persona-map) · settings.json','ตั้งค่าบังคับกฎเหล็ก'],
+    ['_to_delete','ไม่ได้ตรวจเนื้อหา (ชื่อบอกว่ารอคัดทิ้ง — ห้ามลบอยู่ดี)','ห้ามลบ']
+  ]);
+  (function(){var tn=document.getElementById('gTopNote');if(!tn)return;
+    if(!SC){tn.textContent='ยังไม่มีผลสแกนโฟลเดอร์ (scan-state.js) — แสดงเฉพาะข้อมูลคงที่';return}
+    var known={'00. ธรรมนูญกลาง.md':1,'00. สารบัญระบบ.md':1,'00. ทะเบียนชุดข้อมูล.md':1,'00. ทะเบียนของจากภายนอก.md':1,'01. Dash Board':1,'02. Master':1,'03. Raw Data':1,'99. Backup':1,'Claude outputs':1,'ทีม':1,'_to_delete':1,'CLAUDE.md':1,'ฮอปเปอร์':1};
+    var unk=SC.top.filter(function(x){return !known[x.name]&&!/^00\.\d /.test(x.name)}).map(function(x){return x.name});
+    tn.textContent='สแกนจากดิสก์ '+shortTime(SC.scannedAt)+' · '+SC.top.length+' รายการระดับบน'+(unk.length?' · ⚠ รายการที่ผังยังไม่รู้จัก: '+unk.join(', '):' · ไม่มีรายการที่ผังไม่รู้จัก');
+  })();
+  var SUB=document.getElementById('gSubs');SUB.textContent='';
+  var std=[['01. ระบบ','ไฟล์ระบบรุ่นปัจจุบัน (หน้าเว็บ โค้ด สคริปต์ ชุดขึ้นเว็บ)'],['02. คู่มือ','คู่มือใช้งานรุ่นปัจจุบัน'],['03. ธรรมนูญ','ธรรมนูญย่อยของระบบ (ภาคผนวก)'],['04. การเชื่อมต่อข้อมูล','สัญญาเชื่อม สคีมา Code.gs Power Query ไฟล์ตั้งค่าการเชื่อมต่อ'],['05. ชุดทดสอบ','ชุดทดสอบถาวร'],['99. Backup','รุ่นเก่า แยกโฟลเดอร์ตามรุ่น เช่น v31.92_2569-10-20 (ห้ามลบ)'],['สถานะ.md','รุ่น วันที่ md5 ผลด่านล่าสุด (วิลสันเขียน)']];
+  function det(title,sum,rows){
+    var sy=scanSys(title),d=document.createElement('details'),s=document.createElement('summary');
+    s.textContent=title+' · '+sum+(sy&&sy.statusMtime?' · สถานะ.md แก้ล่าสุด '+shortTime(sy.statusMtime):'');d.appendChild(s);
+    var t=document.createElement('table');t.className='tbl';
+    var rr=rows.slice();
+    if(sy&&/^00\./.test(title)&&!rr.some(function(r){return /^99\./.test(r[0])}))rr.push(['99. Backup','รุ่นเก่าของระบบนี้ แยกโฟลเดอร์ตามรุ่น (ห้ามลบ)']);
+    rr.forEach(function(r){
+      var x=document.createElement('tr'),c0=el('td','',r[0]);
+      var sb=sy?sy.subs.filter(function(q){return q.name===r[0]})[0]:null;
+      if(sb){var sm=el('div','',fmt(sb.files)+' ไฟล์ · แก้ล่าสุด '+shortTime(sb.latest));sm.style.cssText='font-size:11px;color:#898781';c0.appendChild(sm)}
+      x.appendChild(c0);x.appendChild(el('td','',r[1]));t.appendChild(x)});
+    var w=el('div','tblwrap');w.appendChild(t);d.appendChild(w);SUB.appendChild(d)}
+  det('โครงมาตรฐานทุกระบบ','7 ช่อง ใช้เหมือนกันทุกระบบ',std);
+  det('00.1 BIG DATA','Head สโนว์',[['01. ระบบ','DRR_KK_Dashboard.html (= Deploy\\index.html ที่ KORN อัปขึ้นเว็บ)'],['02. คู่มือ','คู่มือการใช้งาน 2 ไฟล์'],['03. ธรรมนูญ','ธรรมนูญโค้ด (ภาคผนวก A)'],['04. การเชื่อมต่อข้อมูล','Power Query: PowerQuery_GIS.txt · Query_ZB_Dashboard · Query_วิเคราะห์_DimRoad/FactBudget/FactContract/คำขอ · Code.gs ด่านล็อกอิน · กฎ Firestore · วิธีตั้งค่าล็อกอิน · คู่มือตัวนับผู้เข้าชม · โฟลเดอร์ Power Query ข้อมูลดิบ'],['05. ชุดทดสอบ','ชุดทดสอบถาวร: all.js ตัวรวม + ชุดย่อย (floatmenu, tilewarn, jstd ฯลฯ) + fixtures']]);
+  det('00.2 COSTBASE','Head แลง',[['01. ระบบ','index.html = CostBase v8.45.html · CostBase_ขึ้นเว็บ (+zip) · src/ · sw.js · manifest · เครื่องยนต์ประมาณราคา · แบบฟอร์มนำเข้าราคา.xlsx'],['02. คู่มือ','คู่มือระบบ · DEVELOPMENT.md · LOGIN-HOWTO.md · วิธีติดตั้ง ดึงTPSO ฯลฯ (9 ไฟล์)'],['03. ธรรมนูญ','ธรรมนูญระบบ CostBase (ภาคผนวก B)'],['04. การเชื่อมต่อข้อมูล','Code.gs · ดึงTPSO.py/.bat/ชุดแจก · ตั้งค่า (ไฟล์ลับ ห้ามอ่าน) · บัญชีคุมวัสดุ.xlsx · AUTH-PLAN.md · ตั้งค่าเชื่อม Estimate'],['05. ชุดทดสอบ','ชุดทดสอบถาวร (ใช้ 04 เป็น COSTBASE_DATA)'],['06. ข้อมูลราคา','ข้อมูลราคา (คัดลอกจากโฟลเดอร์ 05 เดิม ไฟล์อยู่ในโฟลเดอร์ย่อย)'],['07. สืบราคา','สืบราคา TPSO และอื่น ๆ (ไฟล์อยู่ในโฟลเดอร์ย่อย · บางพาธยาวเกิน 500 ตัวอักษร OneDrive อาจซิงก์ไม่ได้)'],['08. ไฟล์ประมาณราคา','DRR_KK ESTIMATE หลายรุ่น (เช่น 5.0.2) — มือ KORN เท่านั้นที่แก้']]);
+  det('00.3 WICHAKARN FLOW','Head เดมมิ่ง',[['01. ระบบ','index.html · cpm.mjs (ไฟล์ที่ดึงจากเว็บจริงได้)'],['02. คู่มือ','ยังว่าง'],['03. ธรรมนูญ','ยังไม่มีธรรมนูญ (ภาคผนวก D ยังไม่เขียน)'],['04. การเชื่อมต่อข้อมูล','กฎ Firestore วางใน Console (ใช้ร่วมกับ Big Data) · แนวทางระบบล็อกอินและสิทธิ์'],['05. ชุดทดสอบ','ยังว่าง']]);
+  det('00.4 PROJECT CONTROL','Head แกนต์',[['01. ระบบ','Project_Control_artifact_2569-10-26.html (สำเนาซอร์ส artifact v5)'],['02. คู่มือ','Project_Control.md · SYSTEM_BLUEPRINT.md · แนวคิดและแหล่งอ้างอิง (เขียนสมัยต้นแบบ ยังไม่อธิบายรุ่นเซิร์ฟเวอร์)'],['03. ธรรมนูญ','ยังไม่มี (ภาคผนวก E)'],['04. การเชื่อมต่อข้อมูล','integration.schema.json (รับ road.context · estimate.snapshot · design.handoff)'],['05. ชุดทดสอบ','core.test.js (ครอบเฉพาะต้นแบบเก่า)']]);
+  det('00.5 ROAD DESIGN','Head แม็คอดัม',[['01. ระบบ','แบบ3มิติงานบำรุงทาง_artifact (สำเนาซอร์ส v5)'],['02. คู่มือ','วิธีใช้.md'],['03. ธรรมนูญ','ยังไม่มี (ภาคผนวก C)'],['04. การเชื่อมต่อข้อมูล','รูปแบบการเชื่อมต่อ.md (quantity.takeoff · แท็บ Y_69 · ชั้น CAD)'],['05. ชุดทดสอบ','ยังไม่มี']]);
+  det('00.6 BIM','Head อีสต์แมน',[['ทุกโฟลเดอร์ย่อย','ว่าง — สร้างไว้ 28 ต.ค. รอ ADR-009 · ภาคผนวก F ยังไม่เขียน']]);
+
+  tbl('gSheets',['ระบบ','ชีท/ข้อมูล','เชื่อมกับอะไร','งานอะไร','ทำไมต้องเชื่อม'],[
+    ['Big Data','ทะเบียนสายทาง (D01) · คำของบ แท็บ 2570/2571 (D04) · ประวัติโครงการ แท็บ Y_xx (D05)','Excel Power Query (Query_วิเคราะห์_*.txt) → แดชบอร์ด; ชั้น GIS จาก QGIS Master','ดึงตารางมาคำนวณสรุป แผนที่ งบ สัญญา','ให้เจ้าหน้าที่แก้ที่ชีทจุดเดียว แล้วทุกระบบอ่านต่อ ไม่ต้องคีย์ซ้ำ (เก็บครั้งเดียว ใช้หลายครั้ง)'],
+    ['CostBase','Google Sheet คลังราคา (D08) + คิวอนุมัติ + ปูม','Apps Script Code.gs (เว็บแอป) ← หน้าเว็บ CostBase และ ← ดึงTPSO.py บนเครื่อง KORN','เก็บราคาวัสดุ คิวอนุมัติราคา นำเข้าราคา TPSO รายเดือน ส่งเมลแจ้งผู้ตรวจ (ตามแผน)','ไม่ต้องมีเซิร์ฟเวอร์ ใช้ชีทเป็นที่เก็บกลางและ Apps Script เป็น API · ราคาวัสดุต้องเป็นชุดเดียวทุกคน'],
+    ['Project Control','ชีทกลาง สัญญา แผน ผลงาน เบิกจ่าย ตรวจรับ (D16)','Apps Script รุ่นเซิร์ฟเวอร์ (Db/Auth/Api/Setup.gs ฝังในหน้า artifact)','ล็อกอิน 4 บทบาท เก็บข้อมูลกลาง ส่งรายงาน CPMS','หลายคนบันทึกผลงานเข้าชุดเดียว และ Big Data อ่านผลไปทำประวัติ'],
+    ['Road Design','แท็บ Y_69 ฐานข้อมูลประวัติ','อ่านผ่านหน้า artifact (ฐานข้อมูลประวัติไม่ทำงานเมื่อเปิดจากเครื่อง)','เทียบ/อ้างประวัติโครงการสายเดิมตอนถอดปริมาณ','ใช้ข้อมูลประวัติชุดเดียวกับ Big Data'],
+    ['Wichakarn Flow','— ไม่ใช้ Sheets','ใช้ Firestore แทน','เสนอ อนุมัติ (D14)','ต้องมีกฎสิทธิ์บังคับฝั่งฐานข้อมูลจริง (Firestore Rules)']
+  ]);
+  document.getElementById('gSheetsWarn').textContent='ข้อมูลหน้านี้มาจากทะเบียนชุดข้อมูลและสถานะ.md ไม่ได้เปิดชีทจริง (ไม่ได้ตรวจเนื้อชีท · ไม่แสดง ID/ลิงก์ชีทในหน้านี้) · เสี่ยง: ตามสถานะ.md Code.gs บนชีทยังรุ่น 33 ขณะที่เครื่องเป็นรุ่น 35 (รอ KORN Deploy · ไม่ได้ตรวจกับชีทจริง · หน้าเว็บ CostBase เป็น 8.45 แล้ว แต่หน้าเว็บกับ Code.gs คนละรุ่นกันได้) · ใบประมาณราคา D13 อยู่ในเบราว์เซอร์เครื่องเดียว ไม่ได้อยู่ในชีท';
+  tbl('gGit',['ระบบ','อยู่ที่ไหน','ใครอัปโหลด','สถานะ'],[
+    ['Big Data','GitHub Pages ของ kkn-datahub → kkn-datahub.github.io/Bigdata (ไฟล์ขึ้นเว็บ = 01. ระบบ\\Deploy\\index.html)','KORN (มือ)','เว็บ v31.95 ตรงโฟลเดอร์ทั้งไฟล์ (ตรวจ 28 ต.ค. 15:04)'],
+    ['CostBase','repo kkn-datahub/CostBase → kkn-datahub.github.io/CostBase (ไฟล์ขึ้นเว็บ = CostBase_ขึ้นเว็บ)','KORN (มือ)','เว็บ 8.45 ตรงเครื่องทั้งไฟล์ (ตรวจ 28 ต.ค. 15:04)'],
+    ['Wichakarn Flow','ตอนนี้ chatgpt.site (สร้างใน Codex) · ADR-008 เสนอย้ายไป GitHub Pages ของ kkn-datahub','—','รอ KORN ตัดสิน ADR-008'],
+    ['Project Control · Road Design · BIM','artifact บน claude.ai ไม่อยู่ใน GitHub','วิลสัน republish ที่ URL เดิม','ใช้งานจริงที่ artifact'],
+    ['git worktree เดิมของ CostBase','CostBase-projects ในโฟลเดอร์ 05.ข้อมูลวัสดุและราคา','—','เลิกใช้ตั้งแต่ 28 ต.ค. ห้ามตั้งงานชี้ที่นั่น']
+  ]);
+  document.getElementById('gGitWarn').textContent='Claude Code เครื่องนี้ยังไม่ได้เชื่อม GitHub (มี git แต่ไม่ได้ล็อกอิน ไม่มี gh) — KORN เลือกทำแบบ manual ทีมจึงไม่ push เอง · GitHub Pages เป็นโฮสต์ไฟล์เดียวฟรี การให้ KORN อัปโหลดเองเท่ากับคุมจังหวะปล่อยรุ่น (ม.8) · ชื่อ repo ตามที่ลงใน hub-registry และ URL เว็บ ไม่ได้เปิดดู repo จริง';
+  var F=document.getElementById('gFirebase');F.textContent='';
+  F.appendChild(el('p','','โปรเจกต์ Firebase ชื่อ "Wichakarn Flow" เป็นศูนย์กลางตัวตน: Firebase Authentication (บัญชี Google) + Firestore · ทุกระบบใช้ uid เดียวกัน แล้วแยกสิทธิ์รายระบบในฐานข้อมูล'));
+  ulist(F,'3 ชั้นที่ต้องแยกให้ออก',['ยืนยันตัวตน — เป็นเจ้าของบัญชี Google จริงไหม (Firebase Auth)','อนุมัติเข้าระบบ — members/{uid}.status เป็น pending / active / suspended ผู้ดูแลอนุมัติ','กำหนดสิทธิ์ — systems.<ระบบ>.access / roles / permissions ห้ามใช้คำว่า admin คำเดียวเป็นผู้ดูแลทุกระบบ']);
+  ulist(F,'ใครใช้อะไรตอนนี้',['Wichakarn Flow: Auth + Firestore เต็มรูป (D14 การเสนอ อนุมัติ)','Big Data: ด่านล็อกอิน (Code.gs) และใช้ Firebase โปรเจกต์ร่วม · กฎ Firestore ฉบับ 11 ก.ย. 69 ใช้ร่วมกัน (ยังต้องตรวจว่าตรงกับที่ใช้จริง)','CostBase: แผนใช้ Firebase (AUTH-PLAN ฉบับ 16 ก.ย. สถานะแผน ยังไม่ได้เขียนโค้ด) · ตอนนี้ผู้ดูแลใช้รหัส','Project Control: ล็อกอิน 4 บทบาทใน Apps Script ของตัวเอง','Road Design / BIM: ไม่พบข้อมูลล็อกอินในไฟล์ที่อ่าน (ไม่ได้ตรวจ artifact)']);
+  ulist(F,'ปัญหาที่ทะเบียนเตือน (D15)',['ผู้ใช้แยก 3 ที่ (Firebase · Code.gs · 4 บทบาท Project Control) คนเดียวมีหลายบัญชี สิทธิ์ไม่ตรงกัน','ADR-007 เสนอให้ Firebase Auth ของ Flow เป็นกลาง — ยังรอ KORN ตัดสิน ข้อมูลผู้ใช้ชั้นความลับ "ลับ"']);
+  ulist(F,'ข้อควรระวัง',['Firestore Rules ใช้ร่วมกัน แก้แล้วกระทบทุกระบบ ต้องทดสอบก่อน Publish ทั้งกรณีผ่านและปฏิเสธ','ต่างโดเมนต้องกดล็อกอินใหม่ (สถานะล็อกอินเก็บแยกตามโดเมน)','Spark plan ไม่มี Cloud Functions จึงส่งเมลแจ้งผู้ตรวจผ่าน Code.gs (MailApp)','ไฟล์ auth-live.js มีค่าตั้ง Firebase ห้ามอ่าน/แจก ไม่ได้เปิดดู — หน้านี้จึงไม่ยืนยันค่าจริงของโปรเจกต์']);
+  var L=document.getElementById('gLaw');L.textContent='';document.getElementById('gLawVer').textContent='ธรรมนูญกลาง ฉบับ 5 (28 ต.ค. 69) · ชนกัน = ธรรมนูญกลางชนะ';
+  ulist(L,'ลำดับศักดิ์ (ชนกัน ข้อบนชนะ)',['1 ตัวเลขที่ออกนอกระบบต้องถูก','2 ข้อมูลในคลังไม่พังและกู้ได้','3 ความจริงมีชุดเดียว','4 คนใช้ไม่ถูกหลอกและไม่ต้องทำซ้ำ','5 ความเร็วและความสวย']);
+  ulist(L,'10 มาตรา',['ม.1 ความจริงชุดเดียว · ข้อมูลมีเจ้าของเดียว','ม.2 ตัวตนครบ อ้างด้วยรหัสร่วม · สถานีเป็น กม. ทศนิยม 3 · ปีงบเป็น พ.ศ.','ม.3 ข้ามระบบได้ทางเดียวคือสัญญาเชื่อม · ปฏิเสธต้องบอกเหตุผล','ม.4 ของที่คนอื่นพึ่งพา ห้ามเปลี่ยนเงียบ · ห้ามย้าย Master/Raw','ม.5 จอบอกความจริง 4 สถานะ · ค่าสมมุติติดป้าย','ม.6 ตัวเลขนอกระบบพิสูจน์ได้ · ตรง Estimate 100% · สถานะ S0 S3 S4 A CR · ชั้นความละเอียด 1–5','ม.7 กฎทุกข้อต้องมีด่านจับที่ตกได้จริง · ห้ามลดเกณฑ์','ม.8 ปล่อยรุ่นแบบเดียวกัน ไม่ลบอะไรเลย','ม.9 รายงานสุขภาพ · ตรวจของจริงก่อนแจ้ง KORN บอกเวลาที่ตรวจ','ม.10 คำสั่ง KORN เป็นกฎ · วิลสันสั่งแก้ที่ไม่เข้าธรรมนูญได้ทันที ยกเว้นมือ KORN']);
+  ulist(L,'กติกาเหล็ก (บังคับด้วย settings.json + hook)',['ห้ามลบไฟล์ · ของเลิกใช้ย้ายไป 99. Backup','ห้ามแก้ 02. Master · 03. Raw Data · DRR_KK ESTIMATE*.xlsm','ห้ามอ่าน auth-live.js · ตั้งค่าTPSO.txt','ก่อนเขียนทับ: สำรอง → เทียบ md5 → เขียน → เทียบ md5 อีกรอบ','ห้ามอ่านกวาดทั้งโฟลเดอร์ · agent แตะได้เฉพาะแฟ้มตัวเอง · ห้ามแก้ ทีม\\*']);
+  ulist(L,'งานที่ต้องเป็นมือ KORN',['ขึ้นเว็บ (GitHub Pages) · Deploy Apps Script · กดอนุญาตใน Chrome','แก้ไฟล์ Estimate · อนุมัติตัวเลขที่ออกนอกระบบ · เรื่องที่ย้อนกลับไม่ได้']);
+  ulist(L,'ด่านไฟ 3 สี (ของจากภายนอก)',['แดง: ต้องทะลวงด่าน/ของรั่ว/ข้อมูลส่วนบุคคล → ไม่ทำ','เขียว: ความรู้ทั่วไป เอกสารราชการ ความคิด KORN หรือสัญญาอนุญาตเปิด → ทำได้ จดแหล่ง','เหลือง: ที่เหลือ → หยุดถามก่อน (เช่น โค้ด GPL ไทล์ Google ตรง)']);
+  ulist(L,'มาตรฐานร่วมทุกระบบ (ภาคผนวก J)',['ธีม navy #1B2A4A · teal #0d9488 · gold #d9a441 · พื้น #f4f5f2 · ฟอนต์ Sarabun','แผนที่ Esri สว่าง/ดาวเทียมเท่านั้น (ห้ามไทล์ OSM/Google ตรง) · พิกัดข้ามระบบ WGS84 · CAD ใช้ UTM 48N','เงินบาททศนิยม 2 · วันที่แบบไทย · เวลา 24 ชม. · ไฟล์เดียวจบ ใช้ได้จอแคบ พิมพ์ได้']);
+  ulist(L,'ภาคผนวกเฉพาะระบบ',['A Big Data มี · B CostBase มี','C Road Design · D Wichakarn Flow · E Project Control · F BIM — ยังไม่มี','G กราฟิก · H แหล่งอ้างอิง · I ด่านไฟ · J มาตรฐานร่วม — อยู่ในธรรมนูญกลาง']);
+  ulist(L,'กติกาการทำงานของทีม (K-13 / K-17*)',['วิลสันทำเองเป็นหลัก · งานแยกขาด ≥2 งานค่อยแจก agent ประจำแฟ้ม พร้อมกันไม่เกิน 3','1 เซสชัน = 1 งาน · agent ห้ามเขียนไฟล์กลาง วิลสันจดคนเดียว','ผู้ช่วยทั่วไปต้องสั่ง model: sonnet · ไนติงเกลคง Opus','รอบเดินงาน 07:41 และ 16:41 · ตรวจเช้า 07:21 · "ด่วน/ดำเนินการเลย" = ทำทันที','เลขมติ K-17* และ K-18* เป็นเลขชั่วคราว รอตรวจกับแชตควบคุม']);
+}
+function renderLiveBox(){
+  var b=document.getElementById('liveBox');if(!b)return;b.textContent='';
+  var h=el('h2','','ตอนนี้ ');var sm=el('small','',state?'สัญญาณล่าสุด '+ago(Date.now()-state.now.t)+'ที่แล้ว':'รอสัญญาณ');h.appendChild(sm);b.appendChild(h);
+  var ul=document.createElement('ul');
+  ((state&&state.recent)||[]).slice(0,4).forEach(function(r){var li=el('li'),dk=DESKS[r.desk]||{name:r.desk},who=dk.head||dk.name;
+    li.appendChild(el('span','',r.ev==='Stop'?'วิลสัน · จบรอบงาน':r.ev==='SubagentStop'?who+' · ส่งงานกลับ':who+' · '+actText(r)));li.appendChild(el('span','',ago(Date.now()-r.t)));ul.appendChild(li)});
+  if(!ul.firstChild)ul.appendChild(el('li','','ยังไม่มีสัญญาณ hook'));
+  b.appendChild(ul);
+}
+function showTab(t){
+  document.querySelectorAll('.pane').forEach(function(p){p.style.display=(p.getAttribute('data-pane')===t)?'':'none'});
+  document.querySelectorAll('#tabs button').forEach(function(b){var o=b.getAttribute('data-t')===t;b.className=o?'on':'';b.setAttribute('aria-selected',o?'true':'false')});
+  try{localStorage.setItem('office.tab',t)}catch(e){}
+}
+document.querySelectorAll('#tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(b.getAttribute('data-t'))})});
+document.getElementById('toModel').addEventListener('click',function(e){e.preventDefault();showTab('model');document.getElementById('tabs').scrollIntoView()});
+(function(){var t='team';try{t=localStorage.getItem('office.tab')||'team'}catch(e){}if(['team','cost','model','flow','systems','folders','links','law'].indexOf(t)<0)t='team';showTab(t)})();
 // state files sit next to this page when hosted on the web, or in ../.claude/state/ when opened from the team folder
 var BASES=['./','../.claude/state/'],baseIx=0;
 function loadState(name,ok,fail,tryIx){
@@ -276,43 +987,12 @@ function loadState(name,ok,fail,tryIx){
   s.onerror=function(){s.remove();if(i+1<BASES.length)loadState(name,ok,fail,i+1);else fail()};
   document.head.appendChild(s);
 }
-function poll(){
-  loadState('office-state.js',function(){if(window.OFFICE){state=window.OFFICE}render()},render);
-}
-function thaiTime(iso){var d=new Date(iso);return isNaN(d)?'ไม่ทราบ':d.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' น.'}
-function fmt(n){return Number(n).toLocaleString('en-US')}
-function addRow(tb,cells,head){var tr=document.createElement('tr');cells.forEach(function(c){var e=document.createElement(head?'th':'td');e.textContent=c;tr.appendChild(e)});tb.appendChild(tr)}
-function renderUsage(){
-  var U=window.USAGE,bx=document.getElementById('cbars'),tb=document.getElementById('ctab'),nt=document.getElementById('cnote');
-  bx.textContent='';tb.textContent='';
-  if(!U){nt.textContent='ยังไม่มีไฟล์เครดิต (.claude/state/usage-state.js) — บอกวิลสันให้รีเฟรชเครดิต';return}
-  var P=U.plan||{},T=U.tokens||{},notes=[],dn=[];
-  (P.windows||[]).forEach(function(w){
-    var row=document.createElement('div');row.style.margin='6px 0';
-    var t=document.createElement('div');t.style.fontSize='12.5px';t.textContent=w.label.replace('5-hour limit','5 ชั่วโมง').replace('Weekly - all models','สัปดาห์ · ทุกโมเดล').replace('Weekly - Fable','สัปดาห์ · Fable')+' · ใช้ '+w.percentUsed+'% · '+(Date.parse(w.resetsAt)<Date.now()?'⚠ เลยเวลารีเซ็ตแล้ว ตัวเลขเก่า':'รีเซ็ต '+thaiTime(w.resetsAt));
-    var bar=document.createElement('div');bar.className='bar'+(w.percentUsed>=90?' crit':w.percentUsed>=70?' hi':'');
-    var fill=document.createElement('i');fill.style.width=Math.min(100,w.percentUsed)+'%';bar.appendChild(fill);
-    row.appendChild(t);row.appendChild(bar);bx.appendChild(row);
-  });
-  if(P.extraUsage)notes.push('ใช้เกินแผน: '+(P.extraUsage.enabled?'เปิด':'ปิด')+' · ใช้ไป '+P.extraUsage.spent+' '+P.extraUsage.currency);
-  if(T.days&&T.days.length){
-    addRow(tb,['โทเคน Claude Code','ข้อความ','output','เขียน cache','อ่าน cache'],true);
-    T.days.slice(-3).forEach(function(d){addRow(tb,[d.date,fmt(d.messages),fmt(d.output),fmt(d.cacheWrite),fmt(d.cacheRead)])});
-    addRow(tb,['แยกตามโมเดล (รวมทุกวัน)','ข้อความ','output','อินพุตใหม่','อ่าน cache'],true);
-    (T.models||[]).forEach(function(m){addRow(tb,[m.model,fmt(m.messages),fmt(m.output),fmt(m.newInput),fmt(m.cacheRead)])});
-  }
-  var age=function(iso){return (Date.now()-new Date(iso).getTime())/3600000};
-  if(P.capturedAt)notes.push('โควตาอ่านเมื่อ '+thaiTime(P.capturedAt)+(age(P.capturedAt)>6?' ⚠ เก่ากว่า 6 ชม.':''));
-  if(T.readAt)dn.push('โทเคนอ่านเมื่อ '+thaiTime(T.readAt)+(age(T.readAt)>6?' ⚠ เก่ากว่า 6 ชม.':''));
-  dn.push('นับเป็นโทเคน ไม่ใช่บาท · เฉพาะ Claude Code เครื่องนี้ โฟลเดอร์นี้ ไม่รวมแชต claude.ai · ไม่อัปเดตเอง ต้องให้วิลสันรีเฟรช');
-  nt.textContent=notes.join(' · ');
-  var n2=document.getElementById('cnote2');if(n2)n2.textContent=dn.join(' · ');
-}
-function pollUsage(){
-  loadState('usage-state.js',renderUsage,renderUsage);
-}
-document.getElementById('foot').textContent='อัปเดตทุก 2 วินาที · อ่านจาก .claude/state/office-state.js และ usage-state.js (ต้องเปิดไฟล์นี้จากโฟลเดอร์เดิม) · ถ้าเปิดบนมือถือ ต้องให้ไฟล์ซิงก์ผ่าน OneDrive และจะเห็นสถานะที่ซิงก์มาเท่านั้น';
-poll();pollUsage();setInterval(poll,2000);setInterval(render,5000);setInterval(pollUsage,60000);draw();
+function poll(){loadState('office-state.js',function(){if(window.OFFICE){state=window.OFFICE}render()},render)}
+function pollMeeting(){loadState('meeting-state.js',function(){},function(){})}
+function pollUsage(){loadState('usage-state.js',renderUsage,renderUsage)}
+document.getElementById('foot').textContent='อัปเดตทุก 2 วินาที · อ่านจาก .claude/state/office-state.js · usage-state.js · scan-state.js (ต้องเปิดไฟล์นี้จากโฟลเดอร์เดิม) · ถ้าเปิดบนมือถือ ต้องให้ไฟล์ซิงก์ผ่าน OneDrive และจะเห็นสถานะที่ซิงก์มาเท่านั้น';
+function pollScan(){loadState('scan-state.js',function(){var n=window.SCAN;if(!n)return;if(SC&&SC.scannedAt===n.scannedAt)return;if(document.querySelector('#gSubs details[open]'))return;SC=n;renderGuide()},function(){})}
+renderGuide();pollScan();setInterval(pollScan,180000);poll();pollMeeting();setInterval(pollMeeting,5000);pollStats();setInterval(pollStats,60000);pollUsage();setInterval(poll,2000);setInterval(render,5000);setInterval(pollUsage,60000);draw();
 </script>
 </body>
 </html>
