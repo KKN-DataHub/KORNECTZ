@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ออฟฟิศ KORNECTZ</title>
+<style>
+:root{--navy:#1B2A4A;--teal:#0d9488;--teal-soft:#E3F2F1;--gold:#d9a441;--page:#f4f5f2;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--hairline:rgba(11,11,11,.10)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 'Sarabun',Tahoma,'Segoe UI',sans-serif;padding:16px}
+.wrap{max-width:1120px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start;margin-bottom:12px}
+.top .card{margin-bottom:0}
+@media (max-width:860px){.top{grid-template-columns:1fr}}
+h1{font-size:18px;color:var(--navy);margin:0 0 4px}
+.sub{color:var(--ink2);font-size:12.5px;margin:0 0 12px}
+.card{background:var(--surface);border:1px solid var(--hairline);border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.04);padding:12px;margin-bottom:12px}
+.stage{position:relative;width:100%;aspect-ratio:480/300;border-radius:8px;overflow:hidden;background:#d3bf9d}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.lbl{position:absolute;transform:translateX(-50%);font-size:clamp(7.5px,1.45vw,12px);line-height:1.15;text-align:center;color:#2b2230;font-weight:600;white-space:pre;text-shadow:0 0 2px #fff7e8,0 0 3px #fff7e8,0 0 4px #fff7e8}
+.lbl.off{color:#6b6760}
+.lbl.lite{color:#fff;text-shadow:0 0 2px #1B2A4A,0 0 3px #1B2A4A,0 0 4px #1B2A4A}
+.bubble{position:absolute;transform:translate(-50%,-100%);background:#fff;border:1px solid #2b2230;border-radius:6px;padding:1px 7px;font-size:clamp(9px,1.6vw,12px);white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 0 #2b2230}
+.status{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--teal)}
+.dot.idle{background:var(--gold)}
+ul{margin:8px 0 0;padding:0;list-style:none}
+li{padding:6px 0;border-top:1px solid var(--hairline);font-size:13px;display:flex;gap:8px;justify-content:space-between}
+li span:last-child{color:var(--muted);white-space:nowrap}
+.note{font-size:12px;color:var(--muted);margin:0}
+.bar{height:8px;background:var(--hairline);border-radius:4px;overflow:hidden;margin-top:2px}
+.bar i{display:block;height:100%;background:var(--teal)}
+.bar.hi i{background:var(--gold)}
+.bar.crit i{background:#d03b3b}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0}
+th,td{padding:4px 6px;border-top:1px solid var(--hairline);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:600}
+@media (max-width:600px){body{padding:10px}.sub{display:none}h1{font-size:16px}.lbl{font-size:8.5px}.bubble{font-size:10px}li{font-size:12px}table{font-size:11.5px}}
+@media print{body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ออฟฟิศ KORNECTZ</h1>
+  <p class="sub">วิลสันนั่งคุมที่โต๊ะกลาง · หัวหน้าแฟ้มของระบบที่มีงานเป็นคนลงมือ (จอสว่าง มือพิมพ์ มีเส้นทองจากโต๊ะวิลสัน) · ขยับจากสัญญาณ hook ไม่เรียกโมเดล ไม่เสียเครดิต</p>
+  <div class="top">
+    <div class="card">
+      <div class="stage" id="stage">
+        <canvas id="cv" width="480" height="300"></canvas>
+      </div>
+    </div>
+    <div class="card" id="credit">
+      <strong>เครดิต (ย่อ)</strong>
+      <div id="cbars"></div>
+      <p class="note" id="cnote"></p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="status"><span class="dot" id="dot"></span><strong id="who">วิลสัน</strong><span id="what">รอสัญญาณ…</span></div>
+    <ul id="recent"></ul>
+  </div>
+  <div class="card">
+    <strong>รายละเอียดเครดิต</strong>
+    <table id="ctab"></table>
+    <p class="note" id="cnote2"></p>
+  </div>
+  <p class="note" id="foot"></p>
+</div>
+<script>
+// 480x300 logical pixels, hand-built pixel art (own design; style notes from public 3/4 top-down office tilesets:
+// dark selective outline, 2-3 tone shading, light from top-left, furniture with separate top and front faces)
+var W=480,H=300;
+var OUT='#2b2230';
+var DESKS={
+  d1:{x:48,y:100,head:'สโนว์',name:'Big Data'},
+  d2:{x:120,y:100,head:'แลง',name:'CostBase'},
+  d3:{x:192,y:100,head:'เดมมิ่ง',name:'Wichakarn'},
+  d4:{x:264,y:100,head:'แกนต์',name:'Project Ctrl'},
+  d5:{x:336,y:100,head:'แม็คอดัม',name:'Road Design'},
+  d6:{x:408,y:100,head:'อีสต์แมน',name:'BIM (รอ)',dim:true},
+  hub:{x:240,y:190,head:'วิลสัน',name:'คุมงาน',wide:true},
+  audit:{x:72,y:226,head:'ไนติงเกล',name:'ตรวจอิสระ'},
+  helper:{x:408,y:226,head:'ฮอปเปอร์',name:'ผู้ช่วยชั่วคราว'}
+};
+var LOOKS={
+  d1:{hair:'#3b2a1a',shirt:'#2a78d6',skin:'#f1c9a0',acc:'glasses'},
+  d2:{hair:'#7a4b1e',shirt:'#eb6834',skin:'#e6b78a'},
+  d3:{hair:'#9a9a9a',shirt:'#4a3aa7',skin:'#f1c9a0',acc:'tie'},
+  d4:{hair:'#222222',shirt:'#d9a441',skin:'#d9a97c'},
+  d5:{hair:'#a0522d',shirt:'#0891b2',skin:'#e6b78a',acc:'hardhat'},
+  d6:{hair:'#555555',shirt:'#9aa0a6',skin:'#f1c9a0'},
+  audit:{hair:'#d9627a',shirt:'#f4f5f2',skin:'#f6d3b3',acc:'bun'},
+  helper:{hair:'#4a2f1b',shirt:'#1B2A4A',skin:'#e6b78a',acc:'temp'},
+  hub:{hair:'#1B2A4A',shirt:'#0d9488',skin:'#f1c9a0',acc:'tie2'}
+};
+var ROW=['d1','d2','d3','d4','d5','d6'];
+var TOOL={Read:'อ่าน',Write:'เขียน',Edit:'แก้',Grep:'ค้นข้อความ',Glob:'หาไฟล์',Bash:'รันคำสั่ง',PowerShell:'รันคำสั่ง',Agent:'ส่งผู้ช่วย'};
+var IDLE_MS=60000;
+var cv=document.getElementById('cv'),g=cv.getContext('2d'),stage=document.getElementById('stage');
+function R(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
+function shade(hex,f){var n=parseInt(hex.slice(1),16),r=n>>16,gg=n>>8&255,bb=n&255;
+  function a(v){return Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)))}
+  return 'rgb('+a(r)+','+a(gg)+','+a(bb)+')'}
+// outlined box: outline, fill, top highlight
+function OB(c,x,y,w,h,fill,hi){R(c,x-1,y-1,w+2,h+2,OUT);R(c,x,y,w,h,fill);if(hi)R(c,x,y,w,1,hi)}
+
+// ---------- character bust 16x16 (front view). O outline H hair h hair shade S skin s skin shade E eye T shirt t shirt shade
+var BUST=[
+ '....OOOOOOOO....',
+ '...OHHHHHHHHO...',
+ '..OHHHHHHHHHHO..',
+ '..OHHhHHHHhHHO..',
+ '..OHSSSSSSSSHO..',
+ '..OHSESSSSESHO..',
+ '..OHSSSSSSSSHO..',
+ '..OHSsSSSSsSHO..',
+ '...OSSSSSSSSO...',
+ '....OOsSSsOO....',
+ '..OOTTTTTTTTOO..',
+ '.OTTTTTTTTTTTTO.',
+ 'OTTTTTTTTTTTTTTO',
+ 'OTTtTTTTTTTTtTTO',
+ 'OTTtTTTTTTTTtTTO',
+ 'OTTtTTTTTTTTtTTO'
+];
+function drawBust(x,y,look,o){
+  var pal={O:OUT,H:look.hair,h:shade(look.hair,-.3),S:look.skin,s:shade(look.skin,-.18),E:o.blink?shade(look.skin,-.18):'#1d1d24',T:look.shirt,t:shade(look.shirt,-.25)};
+  if(o.alpha)g.globalAlpha=o.alpha;
+  if(look.acc==='bun'){R(g,x+5,y-5,6,5,OUT);R(g,x+6,y-4,4,3,look.hair)}
+  for(var j=0;j<16;j++){var row=BUST[j];for(var i=0;i<16;i++){var ch=row.charAt(i);if(ch!=='.')R(g,x+i,y+j,1,1,pal[ch])}}
+  if(look.acc==='glasses'){R(g,x+4,y+4,3,3,OUT);R(g,x+9,y+4,3,3,OUT);R(g,x+5,y+5,1,1,'#bfe0f5');R(g,x+10,y+5,1,1,'#bfe0f5');R(g,x+7,y+5,2,1,OUT)}
+  if(look.acc==='hardhat'){R(g,x+2,y-1,12,4,OUT);R(g,x+3,y,10,3,'#f5c518');R(g,x+3,y,10,1,'#ffe066');R(g,x+1,y+3,14,1,OUT)}
+  if(look.acc==='tie'){R(g,x+7,y+10,2,5,'#c0392b')}
+  if(look.acc==='tie2'){R(g,x+7,y+10,2,5,'#d9a441')}
+  if(look.acc==='temp'){
+    R(g,x+2,y-1,12,4,OUT);R(g,x+3,y,10,3,'#d9a441');R(g,x+3,y,10,1,'#ecc272');R(g,x+1,y+3,14,1,OUT);
+    R(g,x+5,y+10,1,5,'#0d9488');R(g,x+10,y+10,1,5,'#0d9488');
+    R(g,x+9,y+12,5,3,OUT);R(g,x+10,y+13,3,1,'#d9a441');
+  }
+  g.globalAlpha=1;
+}
+// ---------- furniture
+function deskDraw(cx,top,w,on,dim){
+  var x0=cx-w/2,wood=dim?'#b7b2a8':'#c58b57',hi=dim?'#c9c5bc':'#d9a46f',dk=dim?'#8d887e':'#8a5a34';
+  R(g,x0-1,top-1,w+2,14,OUT);R(g,x0,top,w,12,wood);R(g,x0,top,w,2,hi);
+  R(g,x0-1,top+13,w+2,10,OUT);R(g,x0,top+13,w,8,dk);R(g,x0+3,top+15,w/2-5,4,shade(dk,-.2));R(g,x0+w/2+2,top+15,w/2-5,4,shade(dk,-.2));
+  R(g,x0+w/4,top+16,3,1,'#e8d9b0');R(g,x0+3*w/4-2,top+16,3,1,'#e8d9b0');
+}
+function laptop(cx,top,on,dim){
+  if(on)R(g,cx-18,top+1,36,9,'rgba(13,148,136,.28)');
+  R(g,cx-10,top-3,20,12,OUT);R(g,cx-9,top-2,18,10,dim?'#b3b8be':'#aab2bb');R(g,cx-9,top-2,18,1,'#d3d8dd');R(g,cx-1,top+2,2,2,'#e6e9ec');
+}
+function chair(cx,top){R(g,cx-10,top-14,20,12,OUT);R(g,cx-9,top-13,18,10,'#4b5563')}
+function hands(cx,top,f){var d=f%2?1:0;R(g,cx-14,top+3+d,3,3,'#f1c9a0');R(g,cx+11,top+4-d,3,3,'#f1c9a0');R(g,cx-14,top+3+d,3,1,OUT);R(g,cx+11,top+4-d,3,1,OUT)}
+function plant(c,x,y){
+  R(c,x-8,y,16,12,OUT);R(c,x-7,y+1,14,10,'#a0522d');R(c,x-7,y+1,14,2,'#c26a3d');
+  R(c,x-10,y-14,8,15,'#2f7a3c');R(c,x+2,y-18,8,19,'#3f8f4a');R(c,x-4,y-22,8,22,'#4aa35a');R(c,x-4,y-22,3,6,'#6bc47a');
+}
+// ---------- static background (drawn once)
+var bg=document.createElement('canvas');bg.width=W;bg.height=H;var b=bg.getContext('2d');
+(function(){
+  for(var y=56,row=0;y<H;y+=12,row++){
+    for(var x=-(row%2?24:0);x<W;x+=48){
+      R(b,x,y,48,12,((row+Math.floor((x+24)/48))%2)?'#dcc9a9':'#d4c09e');
+      R(b,x,y,48,1,'#c4ae8a');R(b,x,y,1,12,'#c4ae8a');
+    }
+  }
+  R(b,0,0,W,52,'#c9d1de');R(b,0,32,W,20,'#b7c2d3');R(b,0,32,W,1,'#9eacc2');
+  R(b,0,0,W,3,'#a9b4c8');R(b,0,52,W,4,'#6f7d98');R(b,0,56,W,2,'rgba(43,34,48,.18)');
+  function win(x){OB(b,x,8,60,34,'#bfe0f5','#e9f3fb');R(b,x+29,8,2,34,'#f4f9fc');R(b,x,24,60,2,'#f4f9fc');R(b,x+4,12,8,3,'#e9f3fb');OB(b,x-3,42,66,4,'#e8e2d4','#fff')}
+  win(150);win(230);win(310);
+  OB(b,16,8,96,34,'#f7f8f9','#fff');
+  [10,18,13,26,20].forEach(function(h,i){R(b,24+i*14,38-h,9,h,i%2?'#d9a441':'#0d9488')});R(b,22,12,2,2,'#c0392b');R(b,24,38,76,1,'#9aa3ad');
+  OB(b,396,6,70,44,'#8a5a34','#a8744a');R(b,398,8,66,18,'#6b4326');R(b,398,30,66,18,'#6b4326');
+  var bc=['#c0392b','#2a78d6','#d9a441','#0d9488','#4a3aa7','#eb6834','#2a78d6','#c0392b'];
+  bc.forEach(function(c,i){R(b,400+i*8,12,6,14,c);R(b,400+i*8,34+(i%2),6,14-(i%2),bc[(i+3)%8])});
+  plant(b,22,150);plant(b,458,150);plant(b,22,282);plant(b,458,282);
+  R(b,160,158,160,76,OUT);R(b,162,160,156,72,'#d9a441');R(b,165,163,150,66,'#1B2A4A');R(b,172,170,136,52,'#22345c');
+})();
+// ---------- state / labels
+var state=null,tick=0,els={};
+function lbl(id,x,y,t,off){
+  var e=els[id];if(!e){e=document.createElement('div');stage.appendChild(e);els[id]=e}
+  e.style.left=(x/W*100)+'%';e.style.top=(y/H*100)+'%';e.textContent=t;e.className='lbl'+(off==='lite'?' lite':off?' off':'');
+}
+var bub=document.createElement('div');bub.className='bubble';stage.appendChild(bub);
+function person(k,act,seed,dim){
+  var d=DESKS[k],lk=LOOKS[k],blink=((tick+seed*37)%300)<8;
+  chair(d.x,d.y);
+  if(act)R(g,d.x-14,d.y-24,28,26,'rgba(217,164,65,.45)');
+  drawBust(d.x-8,d.y-15+((act&&Math.floor(tick/8)%2)?1:0),lk,{blink:blink,alpha:dim?.55:0});
+}
+function draw(){
+  tick++;var frame=Math.floor(tick/8);
+  var now=state&&state.now,deskId=now?now.desk:'';
+  var fresh=now&&(Date.now()-now.t<IDLE_MS)&&now.ev!=='Stop';
+  if(!fresh)deskId='';
+  g.drawImage(bg,0,0);
+  var tgt=DESKS[deskId];
+  var busy=(state&&state.busy)||{},nowT=Date.now();
+  function on(k){return !!((busy[k]&&busy[k]>nowT)||(fresh&&deskId===k))}
+  // dotted lines: wilson assigns work to every desk that is working (several can be lit at once)
+  for(var bk in DESKS){
+    if(bk==='hub'||!on(bk))continue;
+    var bt=DESKS[bk],sx=240,sy=176,ex=bt.x,ey=bt.y+(ROW.indexOf(bk)>=0?26:-6);
+    for(var i=0;i<16;i++){var u=((i+tick/10)%16)/16;R(g,sx+(ex-sx)*u,sy+(ey-sy)*u,3,3,'#d9a441')}
+  }
+  ROW.forEach(function(k,i){
+    var d=DESKS[k],act=on(k);
+    person(k,act,i+1,d.dim);
+    deskDraw(d.x,d.y,48,act,d.dim);laptop(d.x,d.y,act,d.dim);
+    if(act)hands(d.x,d.y,frame);
+  });
+  // wilson (manager) at the central desk
+  var hub=DESKS.hub,hubOn=fresh&&deskId==='hub';
+  person('hub',hubOn,9,false);
+  deskDraw(hub.x,hub.y,76,hubOn,false);laptop(hub.x-14,hub.y,hubOn,false);
+  R(g,hub.x+14,hub.y+2,14,8,OUT);R(g,hub.x+15,hub.y+3,12,6,'#f7f8f9');R(g,hub.x+17,hub.y+5,8,1,'#9aa3ad');
+  R(g,hub.x+30,hub.y+4,8,4,'#d9a441');
+  if(hubOn)hands(hub.x-14,hub.y,frame);
+  // nightingale + helper
+  var au=DESKS.audit,auOn=on('audit');
+  person('audit',auOn,5,false);deskDraw(au.x,au.y,48,auOn,false);laptop(au.x,au.y,auOn,false);if(auOn)hands(au.x,au.y,frame);
+  var he=DESKS.helper,heOn=on('helper');
+  if(heOn){person('helper',true,7,false);deskDraw(he.x,he.y,48,true,false);laptop(he.x,he.y,true,false);hands(he.x,he.y,frame)}
+  else{person('helper',false,7,true);deskDraw(he.x,he.y,48,false,true)}
+  for(var k in DESKS){
+    var dd=DESKS[k],t,y;
+    if(k==='helper'&&!heOn){t=dd.head+'\n'+dd.name+' · ว่าง';y=dd.y+30;lbl(k,dd.x,y,t,true);continue}
+    t=dd.head+(dd.name?'\n'+dd.name:'');
+    y=(k==='hub')?dd.y+26:dd.y+26;
+    lbl(k,dd.x,y,t,k==='hub'?'lite':dd.dim);
+  }
+  var txt='';
+  if(fresh){txt=(TOOL[now.tool]||now.tool||'ทำงาน')+(now.file?' '+now.file:'')}
+  else txt=state?'พัก':'รอสัญญาณ';
+  bub.textContent=txt;
+  var bx=240,by=168;
+  if(fresh&&tgt){
+    if(deskId==='hub'){bx=360;by=196}
+    else{bx=Math.min(400,Math.max(70,tgt.x));by=tgt.y-28}
+  } else {bx=360;by=196}
+  bub.style.left=(bx/W*100)+'%';bub.style.top=(by/H*100)+'%';
+  requestAnimationFrame(draw);
+}
+function ago(ms){var s=Math.round(ms/1000);return s<60?s+' วินาที':s<3600?Math.round(s/60)+' นาที':Math.round(s/3600)+' ชั่วโมง'}
+function render(){
+  var dot=document.getElementById('dot'),what=document.getElementById('what'),ul=document.getElementById('recent');
+  if(!state){dot.className='dot';what.textContent='ยังไม่มีสัญญาณ hook (ไฟล์สถานะยังไม่ถูกสร้าง)';return}
+  var n=state.now,fresh=(Date.now()-n.t<IDLE_MS)&&n.ev!=='Stop';
+  var names=[],bs=state.busy||{};
+  var tk=state.tasks||{};
+  for(var bk in bs){if(bs[bk]>Date.now()&&DESKS[bk])names.push(DESKS[bk].head+(tk[bk]?' ('+tk[bk]+')':''))}
+  dot.className='dot '+((fresh||names.length)?'on':'idle');
+  var d=DESKS[n.desk]||{name:n.desk};
+  var who=d.head?d.head+(d.name?' ('+d.name+')':''):d.name;
+  if(names.length){what.textContent='วิลสันคุมงาน · กำลังทำพร้อมกัน '+names.length+' คน: '+names.join(', ')+(fresh&&n.desk==='hub'?' · วิลสันลงมือเองด้วย':'')}
+  else what.textContent=fresh?(n.desk==='hub'?'คุมงานเอง · โต๊ะกลาง':'คุมงาน · '+who+' กำลังทำ'):'พัก · ล่าสุด '+ago(Date.now()-n.t)+'ที่แล้ว';
+  ul.textContent='';
+  state.recent.forEach(function(r){
+    var li=document.createElement('li'),a=document.createElement('span'),b2=document.createElement('span');
+    var dk=DESKS[r.desk]||{name:r.desk};
+    a.textContent=r.ev==='Stop'?'วิลสัน · จบรอบงาน':r.ev==='SubagentStop'?(dk.head||dk.name)+' · ส่งงานกลับ':(dk.head||dk.name)+' · '+(TOOL[r.tool]||r.tool)+(r.task?' · '+r.task:'')+(r.file?' · '+r.file:'');
+    b2.textContent=ago(Date.now()-r.t)+'ที่แล้ว';
+    li.appendChild(a);li.appendChild(b2);ul.appendChild(li);
+  });
+}
+// state files sit next to this page when hosted on the web, or in ../.claude/state/ when opened from the team folder
+var BASES=['./','../.claude/state/'],baseIx=0;
+function loadState(name,ok,fail,tryIx){
+  var i=tryIx==null?baseIx:tryIx,s=document.createElement('script');
+  s.src=BASES[i]+name+'?'+Date.now();
+  s.onload=function(){baseIx=i;s.remove();ok()};
+  s.onerror=function(){s.remove();if(i+1<BASES.length)loadState(name,ok,fail,i+1);else fail()};
+  document.head.appendChild(s);
+}
+function poll(){
+  loadState('office-state.js',function(){if(window.OFFICE){state=window.OFFICE}render()},render);
+}
+function thaiTime(iso){var d=new Date(iso);return isNaN(d)?'ไม่ทราบ':d.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})+' น.'}
+function fmt(n){return Number(n).toLocaleString('en-US')}
+function addRow(tb,cells,head){var tr=document.createElement('tr');cells.forEach(function(c){var e=document.createElement(head?'th':'td');e.textContent=c;tr.appendChild(e)});tb.appendChild(tr)}
+function renderUsage(){
+  var U=window.USAGE,bx=document.getElementById('cbars'),tb=document.getElementById('ctab'),nt=document.getElementById('cnote');
+  bx.textContent='';tb.textContent='';
+  if(!U){nt.textContent='ยังไม่มีไฟล์เครดิต (.claude/state/usage-state.js) — บอกวิลสันให้รีเฟรชเครดิต';return}
+  var P=U.plan||{},T=U.tokens||{},notes=[],dn=[];
+  (P.windows||[]).forEach(function(w){
+    var row=document.createElement('div');row.style.margin='6px 0';
+    var t=document.createElement('div');t.style.fontSize='12.5px';t.textContent=w.label.replace('5-hour limit','5 ชั่วโมง').replace('Weekly - all models','สัปดาห์ · ทุกโมเดล').replace('Weekly - Fable','สัปดาห์ · Fable')+' · ใช้ '+w.percentUsed+'% · '+(Date.parse(w.resetsAt)<Date.now()?'⚠ เลยเวลารีเซ็ตแล้ว ตัวเลขเก่า':'รีเซ็ต '+thaiTime(w.resetsAt));
+    var bar=document.createElement('div');bar.className='bar'+(w.percentUsed>=90?' crit':w.percentUsed>=70?' hi':'');
+    var fill=document.createElement('i');fill.style.width=Math.min(100,w.percentUsed)+'%';bar.appendChild(fill);
+    row.appendChild(t);row.appendChild(bar);bx.appendChild(row);
+  });
+  if(P.extraUsage)notes.push('ใช้เกินแผน: '+(P.extraUsage.enabled?'เปิด':'ปิด')+' · ใช้ไป '+P.extraUsage.spent+' '+P.extraUsage.currency);
+  if(T.days&&T.days.length){
+    addRow(tb,['โทเคน Claude Code','ข้อความ','output','เขียน cache','อ่าน cache'],true);
+    T.days.slice(-3).forEach(function(d){addRow(tb,[d.date,fmt(d.messages),fmt(d.output),fmt(d.cacheWrite),fmt(d.cacheRead)])});
+    addRow(tb,['แยกตามโมเดล (รวมทุกวัน)','ข้อความ','output','อินพุตใหม่','อ่าน cache'],true);
+    (T.models||[]).forEach(function(m){addRow(tb,[m.model,fmt(m.messages),fmt(m.output),fmt(m.newInput),fmt(m.cacheRead)])});
+  }
+  var age=function(iso){return (Date.now()-new Date(iso).getTime())/3600000};
+  if(P.capturedAt)notes.push('โควตาอ่านเมื่อ '+thaiTime(P.capturedAt)+(age(P.capturedAt)>6?' ⚠ เก่ากว่า 6 ชม.':''));
+  if(T.readAt)dn.push('โทเคนอ่านเมื่อ '+thaiTime(T.readAt)+(age(T.readAt)>6?' ⚠ เก่ากว่า 6 ชม.':''));
+  dn.push('นับเป็นโทเคน ไม่ใช่บาท · เฉพาะ Claude Code เครื่องนี้ โฟลเดอร์นี้ ไม่รวมแชต claude.ai · ไม่อัปเดตเอง ต้องให้วิลสันรีเฟรช');
+  nt.textContent=notes.join(' · ');
+  var n2=document.getElementById('cnote2');if(n2)n2.textContent=dn.join(' · ');
+}
+function pollUsage(){
+  loadState('usage-state.js',renderUsage,renderUsage);
+}
+document.getElementById('foot').textContent='อัปเดตทุก 2 วินาที · อ่านจาก .claude/state/office-state.js และ usage-state.js (ต้องเปิดไฟล์นี้จากโฟลเดอร์เดิม) · ถ้าเปิดบนมือถือ ต้องให้ไฟล์ซิงก์ผ่าน OneDrive และจะเห็นสถานะที่ซิงก์มาเท่านั้น';
+poll();pollUsage();setInterval(poll,2000);setInterval(render,5000);setInterval(pollUsage,60000);draw();
+</script>
+</body>
+</html>
