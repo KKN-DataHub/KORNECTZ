@@ -1,11 +1,11 @@
-export type CurrencyCode = "USD" | "THB" | "JPY" | "HKD" | "EUR";
-export type MarketRegion = "US" | "TH" | "ASIA" | "EU";
-export type StrategyGroup = "Magnificent Growth" | "Cash Flow Machine";
+export type CurrencyCode = "USD" | "THB" | "JPY" | "HKD" | "EUR" | "INR";
+export type MarketRegion = "US" | "TH" | "EU" | "JP" | "CN" | "IN";
+export type StrategyGroup = "เติบโต (Growth)" | "ปันผล (Dividend)" | "สมดุล/อื่นๆ (Core)" | "Magnificent Growth" | "Cash Flow Machine";
 export type PayoutFreq = "Monthly" | "Quarterly" | "Semi-Annual" | "Annual" | "None";
 
 export interface StockHolding {
   sym: string;
-  yahooSym: string; // e.g., NVDA, PTT.BK, 7203.T, 0700.HK, ASML
+  yahooSym: string; // e.g., NVDA, PTT.BK, 9983.T, 0700.HK, MC.PA, RELIANCE.NS
   name: string;
   market: MarketRegion;
   exchange: string;
@@ -73,4 +73,5 @@ export interface FxRates {
   JPY: number;
   HKD: number;
   EUR: number;
+  INR: number;
 }

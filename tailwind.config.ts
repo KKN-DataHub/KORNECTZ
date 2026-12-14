@@ -5,7 +5,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-sarabun)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans-thai)", "system-ui", "sans-serif"],
       },
     },
   },

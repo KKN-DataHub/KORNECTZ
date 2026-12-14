@@ -1,15 +1,31 @@
 "use client";
 
-import React from "react";
-import { BookOpen, Cloud, KeyRound, ShieldCheck, Smartphone, Sparkles } from "lucide-react";
+import React, { useState } from "react";
+import { BookOpen, Check, Cloud, Copy, KeyRound, ShieldCheck, Smartphone, Sparkles } from "lucide-react";
 
 export default function GuidePanel({ onOpenSettings }: { onOpenSettings: () => void }) {
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  async function handleCopyCodeGs() {
+    try {
+      const res = await fetch("/Code.gs", { cache: "no-store" });
+      const text = await res.text();
+      await navigator.clipboard.writeText(text);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2600);
+      try {
+        window.dispatchEvent(new CustomEvent("korn-toast", { detail: { text: "คัดลอกไฟล์ Code.gs (schema 2) เรียบร้อยแล้ว", tone: "pos" } }));
+      } catch {}
+    } catch {
+      window.open("/Code.gs", "_blank");
+    }
+  }
   return (
     <section className="space-y-4">
       <div className="t2-card rounded-2xl p-5 space-y-2">
         <div className="flex items-center gap-2">
           <BookOpen className="w-5 h-5" style={{ color: "var(--teal-ink)" }} />
-          <h2 className="text-base font-bold">คู่มือการใช้งาน KORN Invest Super App</h2>
+          <h2 className="text-base font-bold">คู่มือการใช้งาน KORNECTZ Invest</h2>
         </div>
         <p className="text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
           แอปนี้ออกแบบให้แยกข้อมูลของใครของมัน 100% — พอร์ตที่คุณเพิ่มจะบันทึกอยู่ในเครื่องของคุณเอง และหากต้องการใช้ AI วิเคราะห์หุ้นหรือบันทึกขึ้น Google Sheet ส่วนตัว สามารถเชื่อมต่อได้ฟรีใน 1 นาทีตามขั้นตอนด้านล่างครับ
@@ -55,16 +71,69 @@ export default function GuidePanel({ onOpenSettings }: { onOpenSettings: () => v
         </div>
 
         {/* 3. Personal Google Sheet Sync */}
-        <div className="t2-card rounded-2xl p-4 space-y-2.5">
-          <h3 className="text-sm font-bold flex items-center gap-2">
-            <Cloud className="w-4 h-4" style={{ color: "var(--teal-ink)" }} />
-            3. วิธีบันทึกและซิงก์พอร์ตขึ้น Google Sheet ของตัวเอง
-          </h3>
-          <ul className="list-disc pl-4 space-y-1.5" style={{ color: "var(--muted)" }}>
-            <li><strong style={{ color: "var(--ink)" }}>เก็บในเครื่องอัตโนมัติ:</strong> ทุกครั้งที่กดเพิ่ม/แก้/ลบหุ้น ข้อมูลจะบันทึกในเบราว์เซอร์เครื่องคุณทันที</li>
-            <li><strong style={{ color: "var(--ink)" }}>ซิงก์ขึ้น Google Sheet ส่วนตัว:</strong> หากต้องการกดปุ่ม <strong>บันทึก Sheet</strong> ให้สร้าง Google Apps Script Web App บนชีตของตัวเอง แล้วนำลิงก์ลงท้าย <code className="font-mono">/exec</code> มาวางในหน้าตั้งค่า (ข้อมูลจะไม่ไปปนกับเจ้าของเว็บ)</li>
-            <li><strong style={{ color: "var(--ink)" }}>สำหรับเจ้าของเว็บ:</strong> ใส่รหัสเจ้าของ (<code className="font-mono">WEALTH_API_SECRET</code>) 1 ครั้งในหน้าตั้งค่า เครื่องของคุณจะเชื่อมทั้งคีย์และชีตจาก Vercel อัตโนมัติ</li>
-          </ul>
+        <div className="t2-card rounded-2xl p-4 space-y-2.5 md:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-bold flex items-center gap-2">
+              <Cloud className="w-4 h-4" style={{ color: "var(--teal-ink)" }} />
+              3. วิธีผูก Google Sheet ของตัวเอง (ทำครั้งเดียว · รองรับผู้ใช้ทุกคน)
+            </h3>
+            <button
+              type="button"
+              onClick={handleCopyCodeGs}
+              className="t2-spring-btn px-3 py-1.5 rounded-xl font-bold text-xs inline-flex items-center gap-1.5 shadow-sm"
+              style={
+                copiedCode
+                  ? { background: "var(--pos)", color: "#fff" }
+                  : { background: "var(--teal)", color: "var(--on-teal)" }
+              }
+            >
+              {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedCode ? "คัดลอก Code.gs แล้ว!" : "คัดลอก Code.gs (1 คลิก)"}
+            </button>
+          </div>
+          <p style={{ color: "var(--muted)" }}>
+            ข้อมูลทุกอย่างบันทึกในเบราว์เซอร์เครื่องคุณทันทีอยู่แล้ว · ผูกชีตไว้เพื่อสำรองข้อมูล ย้ายเครื่อง และกู้ข้อมูลกลับเมื่อลืม PIN · ข้อมูลอยู่ในชีตของคุณเอง ไม่ปนกับเจ้าของเว็บ
+          </p>
+          <ol className="list-decimal pl-4 space-y-1.5" style={{ color: "var(--muted)" }}>
+            <li>สร้าง Google Sheet ใหม่ในบัญชี Google ของคุณ → เมนู <strong>ส่วนขยาย (Extensions) → Apps Script</strong></li>
+            <li>
+              ลบโค้ดเดิมในไฟล์ <code className="font-mono">Code.gs</code> ทั้งหมด แล้ววางโค้ด <code className="font-mono">Code.gs</code> รุ่นล่าสุดที่ได้จากเจ้าของเว็บ
+              (ส่วนหัวโค้ดต้องมีคำว่า <code className="font-mono">schema 2</code>) → กดบันทึก
+            </li>
+            <li>
+              กด <strong>รูปเฟือง (Project Settings)</strong> ด้านซ้าย → เลื่อนลงไปที่ <strong>Script properties → Add script property</strong> →
+              ช่อง Property ใส่ <code className="font-mono">API_SECRET</code> · ช่อง Value ใส่รหัสที่คุณคิดเอง <strong style={{ color: "var(--ink)" }}>ยาวอย่างน้อย 16 ตัว</strong> (แนะนำสุ่ม 32 ตัวขึ้นไป ผสมตัวอักษรและตัวเลข) → Save ·
+              จดรหัสนี้เก็บไว้ ใช้ในข้อ 5 และตอนกู้ข้อมูล · ถ้าไม่ตั้งหรือสั้นกว่า 16 ตัว สคริปต์จะไม่ยอมอ่าน/เขียนข้อมูล
+            </li>
+            <li>
+              Deploy:
+              <ul className="list-disc pl-4 mt-1 space-y-1">
+                <li>
+                  <strong style={{ color: "var(--ink)" }}>ติดตั้งครั้งแรก:</strong> <strong>Deploy → New deployment</strong> → รูปเฟืองเลือก <strong>Web app</strong> ·
+                  Execute as: <strong>Me</strong> · Who has access: <strong>Anyone</strong> → Deploy → อนุญาตสิทธิ์ → คัดลอก <strong>Web app URL</strong> ที่ลงท้าย <code className="font-mono">/exec</code>
+                </li>
+                <li>
+                  <strong style={{ color: "var(--ink)" }}>อัปเดตโค้ดรุ่นใหม่ / เคยติดตั้งไว้แล้ว:</strong> <strong>Deploy → Manage deployments</strong> → กด <strong>Edit (ดินสอ)</strong> →
+                  Version เลือก <strong>New version</strong> → Deploy · URL เดิมใช้ต่อได้ · อย่ากด New deployment ซ้ำ ถ้าในรายการมี deployment อื่นค้างอยู่ให้กด Archive
+                  (deployment เก่ายังรันโค้ดรุ่นเก่าและเปิดอ่านข้อมูลได้)
+                </li>
+              </ul>
+            </li>
+            <li>
+              กลับมาที่แอป → <strong>ตั้งค่า &amp; เชื่อมต่อ</strong> → ข้อ 2 วาง URL <code className="font-mono">/exec</code> ·
+              ช่อง <strong>&quot;Secret ของชีตคุณ&quot;</strong> ใส่ค่าเดียวกับ <code className="font-mono">API_SECRET</code> ในข้อ 3 ทุกตัวอักษร → กด <strong>ตรวจสอบ &amp; บันทึก</strong>
+            </li>
+            <li>กด <strong>บันทึก Sheet</strong> เพื่อส่งข้อมูลในเครื่องขึ้นชีต · ใช้ <strong>ดึงพอร์ตจาก Google Sheet</strong> ตอนเปลี่ยนเครื่องหรือหลังลืม PIN</li>
+            <li>ตั้ง PIN ของเครื่องนี้ในหน้าตั้งค่า ข้อ 3 (ตั้งได้หลังผูกชีตแล้ว)</li>
+          </ol>
+          <div className="p-2.5 rounded-xl border" style={{ borderColor: "var(--amber)", background: "var(--amber-soft)", color: "var(--amber)" }}>
+            <strong>เคยใช้สคริปต์รุ่นเก่าอยู่:</strong> ทำสำเนาชีตก่อน (ไฟล์ → ทำสำเนา) แล้วทำข้อ 2–4 แบบ &quot;อัปเดตโค้ดรุ่นใหม่&quot; ให้เสร็จ
+            <strong> ก่อนกดปุ่มบันทึก Sheet หรือดึงพอร์ตในแอป</strong> · สคริปต์รุ่นเก่าคุยกับแอปรุ่นนี้ไม่ถูกต้อง อาจเขียนพอร์ตว่างทับชีตได้
+          </div>
+          <p style={{ color: "var(--muted)" }}>
+            <strong style={{ color: "var(--ink)" }}>สำหรับเจ้าของเว็บ:</strong> ใส่รหัสเจ้าของ (<code className="font-mono">WEALTH_API_SECRET</code>) 1 ครั้งในหน้าตั้งค่า เครื่องของคุณจะเชื่อมทั้งคีย์และชีตจาก Vercel อัตโนมัติ ·
+            <code className="font-mono"> API_SECRET</code> ในสคริปต์ของเจ้าของต้องเป็นค่าเดียวกับ <code className="font-mono">WEALTH_API_SECRET</code>
+          </p>
         </div>
 
         {/* 4. Overview of Modules */}
@@ -85,7 +154,9 @@ export default function GuidePanel({ onOpenSettings }: { onOpenSettings: () => v
       <div className="t2-card rounded-2xl p-4 text-xs flex items-start gap-2.5" style={{ color: "var(--muted)" }}>
         <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--pos)" }} />
         <div>
-          <strong style={{ color: "var(--ink)" }}>ความปลอดภัยของข้อมูลและคีย์:</strong> คีย์ API และ URL Google Sheet ที่คุณกรอกจะถูกจัดเก็บเฉพาะในอุปกรณ์ของคุณเท่านั้น ไม่มีการบันทึกลงฐานข้อมูลกลางของเว็บ และข้อมูลวิเคราะห์ทั้งหมดมีไว้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน
+          <strong style={{ color: "var(--ink)" }}>ความปลอดภัยของข้อมูลและคีย์:</strong> คีย์ API และ URL/Secret Google Sheet ที่คุณกรอกจะถูกจัดเก็บเฉพาะในอุปกรณ์ของคุณเท่านั้น ไม่มีการบันทึกลงฐานข้อมูลกลางของเว็บ · อย่าส่ง URL และ Secret ชีตให้ใคร เพราะใครมีสองค่านี้อ่านและเขียนข้อมูลในชีตของคุณได้ ·
+          PIN เก็บในเครื่องในรูปแฮช กันคนที่หยิบเครื่องไปเปิดแอป แต่ไม่ได้เข้ารหัสข้อมูลในเครื่อง ลืม PIN ต้องล้างข้อมูลในเครื่องแล้วดึงกลับจากชีต ·
+          ข้อมูลวิเคราะห์ทั้งหมดมีไว้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน
         </div>
       </div>
     </section>

@@ -13,7 +13,7 @@ async function fetchYahooChart(symbol: string) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5d&interval=1d`;
   const res = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0" },
-    next: { revalidate: 300 },
+    cache: "no-store", // แคช 5 นาทีในหน่วยความจำด้านล่างพอแล้ว ไม่ซ้อนแคช fetch
   });
   if (!res.ok) return null;
   const json = await res.json();
@@ -36,12 +36,12 @@ async function fetchYahooChart(symbol: string) {
 }
 
 export async function GET(req: NextRequest) {
-  const rawSymbols = req.nextUrl.searchParams.get("symbols") || "NVDA,MSFT,PTT.BK,ADVANC.BK,7203.T,0700.HK";
+  const rawSymbols = req.nextUrl.searchParams.get("symbols") || "NVDA,MSFT,PTT.BK,ADVANC.BK,9983.T,0700.HK,RELIANCE.NS";
   const symbols = rawSymbols
     .split(",")
     .map((s) => s.trim().toUpperCase())
     .filter(Boolean)
-    .slice(0, 30);
+    .slice(0, 50);
 
   const cacheKey = symbols.join(",");
   const hit = CACHE.get(cacheKey);
@@ -50,8 +50,8 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    // Fetch stock quotes + global FX pairs in parallel
-    const fxPairs = ["USDTHB=X", "JPYTHB=X", "EURTHB=X", "HKDTHB=X"];
+    // Fetch stock quotes + global FX pairs (including INRTHB=X) in parallel
+    const fxPairs = ["USDTHB=X", "JPYTHB=X", "EURTHB=X", "HKDTHB=X", "INRTHB=X"];
     const [stockResults, fxResults] = await Promise.all([
       Promise.all(symbols.map((s) => fetchYahooChart(s).catch(() => null))),
       Promise.all(fxPairs.map((p) => fetchYahooChart(p).catch(() => null))),
@@ -68,9 +68,12 @@ export async function GET(req: NextRequest) {
       JPY: fxResults[1]?.price || DEFAULT_FX.JPY,
       EUR: fxResults[2]?.price || DEFAULT_FX.EUR,
       HKD: fxResults[3]?.price || DEFAULT_FX.HKD,
+      INR: fxResults[4]?.price || DEFAULT_FX.INR,
     };
 
-    const payload = { ok: true, updatedAt: new Date().toISOString(), fx, quotes };
+    // fxLive=false แปลว่าดึง USD/THB สดไม่ได้ ค่าเงินเป็นค่าตั้งต้นในโค้ด หน้าเว็บต้องไม่ใช้แทนค่าสด
+    const fxLive = Boolean(fxResults[0]?.price);
+    const payload = { ok: true, updatedAt: new Date().toISOString(), fx, fxLive, quotes };
     CACHE.set(cacheKey, { ts: Date.now(), data: payload });
     return NextResponse.json(payload);
   } catch (err) {

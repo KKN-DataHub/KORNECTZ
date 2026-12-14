@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { RotateCcw } from "lucide-react";
-import { StockHolding } from "@/lib/types";
+import { BarChart3, Calculator, RotateCcw, TrendingDown, TrendingUp } from "lucide-react";
+import { StockHolding, WatchlistItem } from "@/lib/types";
+import StockChartCard from "@/components/StockChartCard";
 
 interface DdmStockPreset {
   sym: string;
+  yahooSym: string;
   name: string;
   ccy: string;
   price: number;
@@ -16,11 +18,11 @@ interface DdmStockPreset {
 }
 
 const THAI_BANK_PRESETS: DdmStockPreset[] = [
-  { sym: "KTB",   name: "ธนาคารกรุงไทย",        ccy: "฿", price: 44.0,  dps: 2.67,  roe: 11.54, payout: 74.73, note: "หุ้นปันผลไทย (DDM ต้นฉบับ)" },
-  { sym: "TCAP",  name: "ทุนธนชาต",             ccy: "฿", price: 81.5,  dps: 3.5,   roe: 10.91, payout: 41.98, note: "หุ้นปันผลไทย (DDM ต้นฉบับ)" },
-  { sym: "TISCO", name: "ทิสโก้ไฟแนนเชียลกรุ๊ป",  ccy: "฿", price: 125.5, dps: 7.75,  roe: 16.34, payout: 93.17, note: "หุ้นปันผลไทย (DDM ต้นฉบับ)" },
-  { sym: "TTB",   name: "ทหารไทยธนชาต",         ccy: "฿", price: 2.74,  dps: 0.134, roe: 9.0,   payout: 58.3,  note: "หุ้นปันผลไทย (DDM ต้นฉบับ)" },
-  { sym: "BBL",   name: "ธนาคารกรุงเทพ",         ccy: "฿", price: 183.5, dps: 10.0,  roe: 7.34,  payout: 45.4,  note: "หุ้นปันผลไทย (DDM ต้นฉบับ)" },
+  { sym: "KTB",   yahooSym: "KTB.BK",   name: "ธนาคารกรุงไทย",       ccy: "฿", price: 44.0,  dps: 2.67,  roe: 11.54, payout: 74.73, note: "SET • ปันผลไทย" },
+  { sym: "TCAP",  yahooSym: "TCAP.BK",  name: "ทุนธนชาต",            ccy: "฿", price: 81.5,  dps: 3.5,   roe: 10.91, payout: 41.98, note: "SET • ปันผลไทย" },
+  { sym: "TISCO", yahooSym: "TISCO.BK", name: "ทิสโก้ไฟแนนเชียลกรุ๊ป", ccy: "฿", price: 125.5, dps: 7.75,  roe: 16.34, payout: 93.17, note: "SET • ปันผลไทย" },
+  { sym: "TTB",   yahooSym: "TTB.BK",   name: "ทหารไทยธนชาต",        ccy: "฿", price: 2.74,  dps: 0.134, roe: 9.0,   payout: 58.3,  note: "SET • ปันผลไทย" },
+  { sym: "BBL",   yahooSym: "BBL.BK",   name: "ธนาคารกรุงเทพ",        ccy: "฿", price: 183.5, dps: 10.0,  roe: 7.34,  payout: 45.4,  note: "SET • ปันผลไทย" },
 ];
 
 type ScKey = "bear" | "base" | "bull";
@@ -65,8 +67,12 @@ function calcImpliedK(d0: number, g1: number, gt: number, price: number): number
   return (lo + hi) / 2;
 }
 
-export default function DdmPanel({ holdings, initialSym }: { holdings: StockHolding[]; initialSym?: string }) {
+export default function DdmPanel({ holdings, watchlist = [], initialSym }: { holdings: StockHolding[]; watchlist?: WatchlistItem[]; initialSym?: string }) {
   const presets = useMemo<DdmStockPreset[]>(() => {
+    const livePriceMap = new Map<string, number>();
+    watchlist.forEach((w) => { if (w.price > 0) livePriceMap.set(w.sym, w.price); });
+    holdings.forEach((h) => { if (h.price > 0) livePriceMap.set(h.sym, h.price); });
+
     const portDivs: DdmStockPreset[] = holdings
       .filter((h) => h.yield > 0)
       .map((h) => {
@@ -75,20 +81,24 @@ export default function DdmPanel({ holdings, initialSym }: { holdings: StockHold
         const roe = h.pe > 0 ? Math.min(28, Math.max(8, (100 / h.pe) * 1.4)) : 12;
         return {
           sym: h.sym,
+          yahooSym: h.yahooSym || (h.market === "TH" ? `${h.sym}.BK` : h.sym),
           name: h.name,
           ccy: h.ccy === "THB" ? "฿" : h.ccy === "USD" ? "$" : `${h.ccy} `,
           price: h.price,
           dps,
           roe: Number(roe.toFixed(1)),
           payout: Number(payout.toFixed(1)),
-          note: "ดึงจากพอร์ตปัจจุบัน (แก้ราคา/ปันผลได้)",
+          note: "จากพอร์ตของคุณ",
         };
       });
     const map = new Map<string, DdmStockPreset>();
-    THAI_BANK_PRESETS.forEach((p) => map.set(p.sym, p));
+    THAI_BANK_PRESETS.forEach((p) => {
+      const liveP = livePriceMap.get(p.sym);
+      map.set(p.sym, liveP ? { ...p, price: liveP } : p);
+    });
     portDivs.forEach((p) => { if (!map.has(p.sym)) map.set(p.sym, p); });
     return Array.from(map.values());
-  }, [holdings]);
+  }, [holdings, watchlist]);
 
   const [selectedSym, setSelectedSym] = useState<string>(initialSym && presets.some((p) => p.sym === initialSym) ? initialSym : "KTB");
   const activePreset = useMemo(() => presets.find((p) => p.sym === selectedSym) || presets[0], [presets, selectedSym]);
@@ -121,13 +131,13 @@ export default function DdmPanel({ holdings, initialSym }: { holdings: StockHold
   const maxBar = Math.max(price, results.bear?.total || 0, results.base?.total || 0, results.bull?.total || 0) * 1.25 || 1;
 
   const baseDiff = results.base && price > 0 ? (results.base.total / price - 1) * 100 : null;
-  const headlineText = baseDiff == null
-    ? "ปรับสมมติฐานให้ผลตอบแทนที่ต้องการ (k) มากกว่าการเติบโตระยะยาว"
+  const statusBadge = baseDiff == null
+    ? { label: "ปรับค่า k > g∞", tone: "amber" }
     : Math.abs(baseDiff) < 5
-      ? `${activePreset.sym}: ใกล้เคียงราคาตลาด มูลค่า ${activePreset.ccy}${results.base!.total.toFixed(2)} เทียบราคา ${activePreset.ccy}${price.toFixed(2)}`
+      ? { label: "ใกล้ราคายุติธรรม", tone: "teal" }
       : baseDiff > 0
-        ? `${activePreset.sym}: ราคาตลาดต่ำกว่ามูลค่ากรณีฐาน มูลค่า ${activePreset.ccy}${results.base!.total.toFixed(2)} เทียบราคา ${activePreset.ccy}${price.toFixed(2)}`
-        : `${activePreset.sym}: ราคาตลาดสูงกว่ามูลค่ากรณีฐาน มูลค่า ${activePreset.ccy}${results.base!.total.toFixed(2)} เทียบราคา ${activePreset.ccy}${price.toFixed(2)}`;
+        ? { label: `ถูกกว่ามูลค่า +${baseDiff.toFixed(1)}%`, tone: "pos" }
+        : { label: `สูงกว่ามูลค่า ${baseDiff.toFixed(1)}%`, tone: "neg" };
 
   const ks = [8, 9, 10, 11, 12];
   const gs = [0, 1, 2, 3, 4];
@@ -135,21 +145,21 @@ export default function DdmPanel({ holdings, initialSym }: { holdings: StockHold
   const nearG = gs.reduce((p, c) => (Math.abs(c - sc.base.gt) < Math.abs(p - sc.base.gt) ? c : p));
 
   return (
-    <section className="space-y-4">
-      {/* Stock Selector */}
-      <div className="t2-card rounded-xl p-4 space-y-3">
+    <section className="space-y-3.5">
+      {/* Stock Selector & Inputs */}
+      <div className="t2-card rounded-2xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-bold">ประเมินมูลค่าหุ้นปันผล (2-Stage DDM + Sensitivity Matrix)</h2>
-            <p className="text-xs" style={{ color: "var(--muted)" }}>รวมหุ้นปันผลไทย 5 แบงก์ต้นฉบับ + หุ้นปันผลทั้งหมดในพอร์ตของคุณ</p>
-          </div>
+          <h2 className="text-sm font-bold flex items-center gap-1.5">
+            <Calculator className="w-4 h-4" style={{ color: "var(--teal-ink)" }} />
+            DDM Fair Value <span className="text-xs font-normal" style={{ color: "var(--muted)" }}>• {activePreset.sym} ({activePreset.name})</span>
+          </h2>
           <button
             type="button"
             onClick={() => { setPrice(activePreset.price); setDps(activePreset.dps); setSc(defaultScenarios(activePreset.roe, activePreset.payout)); }}
             className="px-2.5 py-1 rounded-lg border text-xs font-semibold flex items-center gap-1"
             style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}
           >
-            <RotateCcw className="w-3.5 h-3.5" /> คืนค่าเริ่มต้น
+            <RotateCcw className="w-3.5 h-3.5" /> รีเซ็ต
           </button>
         </div>
 
@@ -159,7 +169,7 @@ export default function DdmPanel({ holdings, initialSym }: { holdings: StockHold
               key={p.sym}
               type="button"
               onClick={() => setSelectedSym(p.sym)}
-              className="px-3 py-1 rounded-full text-xs font-bold border transition"
+              className="px-3 py-1 rounded-full text-xs font-bold border transition active:scale-95"
               style={
                 selectedSym === p.sym
                   ? { background: "var(--teal)", color: "var(--on-teal)", borderColor: "var(--teal)" }
@@ -171,81 +181,117 @@ export default function DdmPanel({ holdings, initialSym }: { holdings: StockHold
           ))}
         </div>
 
-        {/* Editable Key Inputs */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1">
-          <div className="rounded-lg p-2.5 border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
-            <label className="block text-[11px]" style={{ color: "var(--muted)" }}>ราคาตลาด ({activePreset.ccy})</label>
-            <input type="number" step="0.01" min="0.01" value={price} onChange={(e) => setPrice(parseFloat(e.target.value) || 0)} className="w-full bg-transparent font-mono font-bold text-base border-b border-dashed outline-none" style={{ borderColor: "var(--muted)" }} />
+        <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 pt-1">
+          <div className="rounded-xl p-2 border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
+            <label className="block text-[10.5px]" style={{ color: "var(--muted)" }}>ราคา ({activePreset.ccy})</label>
+            <input type="number" step="0.01" min="0.01" value={price} onChange={(e) => setPrice(parseFloat(e.target.value) || 0)} className="w-full bg-transparent font-mono font-bold text-sm border-b border-dashed outline-none" style={{ borderColor: "var(--muted)" }} />
           </div>
-          <div className="rounded-lg p-2.5 border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
-            <label className="block text-[11px]" style={{ color: "var(--muted)" }}>ปันผล/หุ้น ({activePreset.ccy})</label>
-            <input type="number" step="0.01" min="0" value={dps} onChange={(e) => setDps(parseFloat(e.target.value) || 0)} className="w-full bg-transparent font-mono font-bold text-base border-b border-dashed outline-none" style={{ borderColor: "var(--muted)" }} />
+          <div className="rounded-xl p-2 border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
+            <label className="block text-[10.5px]" style={{ color: "var(--muted)" }}>DPS ({activePreset.ccy})</label>
+            <input type="number" step="0.01" min="0" value={dps} onChange={(e) => setDps(parseFloat(e.target.value) || 0)} className="w-full bg-transparent font-mono font-bold text-sm border-b border-dashed outline-none" style={{ borderColor: "var(--muted)" }} />
           </div>
-          <div className="rounded-lg p-2.5 border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
-            <div className="text-[11px]" style={{ color: "var(--muted)" }}>อัตราปันผล ณ ราคานี้</div>
-            <div className="font-mono font-bold text-base">{yieldNow.toFixed(2)}%</div>
+          <div className="rounded-xl p-2 border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
+            <div className="text-[10.5px]" style={{ color: "var(--muted)" }}>Yield</div>
+            <div className="font-mono font-bold text-sm">{yieldNow.toFixed(2)}%</div>
           </div>
-          <div className="rounded-lg p-2.5 border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
-            <div className="text-[11px]" style={{ color: "var(--muted)" }}>ROE</div>
-            <div className="font-mono font-bold text-base">{activePreset.roe.toFixed(1)}%</div>
+          <div className="rounded-xl p-2 border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
+            <div className="text-[10.5px]" style={{ color: "var(--muted)" }}>ROE</div>
+            <div className="font-mono font-bold text-sm">{activePreset.roe.toFixed(1)}%</div>
           </div>
-          <div className="rounded-lg p-2.5 border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
-            <div className="text-[11px]" style={{ color: "var(--muted)" }}>Payout Ratio</div>
-            <div className="font-mono font-bold text-base">{activePreset.payout.toFixed(1)}%</div>
+          <div className="rounded-xl p-2 border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
+            <div className="text-[10.5px]" style={{ color: "var(--muted)" }}>Payout</div>
+            <div className="font-mono font-bold text-sm">{activePreset.payout.toFixed(1)}%</div>
           </div>
-          <div className="rounded-lg p-2.5 border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
-            <div className="text-[11px]" style={{ color: "var(--muted)" }}>การเติบโตที่ยั่งยืน</div>
-            <div className="font-mono font-bold text-base">{sg.toFixed(1)}%</div>
+          <div className="rounded-xl p-2 border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
+            <div className="text-[10.5px]" style={{ color: "var(--muted)" }}>Sust. g</div>
+            <div className="font-mono font-bold text-sm">{sg.toFixed(1)}%</div>
           </div>
         </div>
-        <p className="text-[11px]" style={{ color: "var(--muted)" }}>{activePreset.sym} · {activePreset.name} · {activePreset.note}</p>
       </div>
 
-      {/* Verdict Banner */}
-      <div className="t2-card rounded-xl p-4 space-y-1">
-        <div className="text-base sm:text-lg font-bold" style={{ color: "var(--strong)" }}>{headlineText}</div>
-        <p className="text-xs" style={{ color: "var(--muted)" }}>
-          ช่วงมูลค่า Bear ถึง Bull: <strong>{results.bear ? `${activePreset.ccy}${results.bear.total.toFixed(2)}` : "-"}</strong> ถึง <strong>{results.bull ? `${activePreset.ccy}${results.bull.total.toFixed(2)}` : "-"}</strong>
-          {impliedReturn != null && ` • ถ้าปันผลโตตามกรณีฐาน ผู้ซื้อที่ราคานี้จะได้ผลตอบแทนราว ${impliedReturn.toFixed(1)}% ต่อปี`}
-        </p>
+      {/* Verdict Strip + Live Price Chart with Fair Value Line */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <div className="lg:col-span-5 t2-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold" style={{ color: "var(--muted)" }}>มูลค่าเหมาะสม (Base DDM)</span>
+              <span
+                className="px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1"
+                style={{ background: `var(--${statusBadge.tone}-soft)`, color: `var(--${statusBadge.tone})` }}
+              >
+                {baseDiff != null && baseDiff >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                {statusBadge.label}
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2.5">
+              <span className="text-3xl font-bold font-mono" style={{ color: "var(--teal-ink)" }}>
+                {results.base ? `${activePreset.ccy}${results.base.total.toFixed(2)}` : "–"}
+              </span>
+              <span className="text-xs font-mono" style={{ color: "var(--muted)" }}>vs ตลาด {activePreset.ccy}{price.toFixed(2)}</span>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="p-2.5 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
+              <div className="text-[10.5px]" style={{ color: "var(--muted)" }}>กรอบ Bear – Bull</div>
+              <div className="font-mono font-bold mt-0.5">
+                {results.bear ? `${activePreset.ccy}${results.bear.total.toFixed(1)}` : "-"} – {results.bull ? `${activePreset.ccy}${results.bull.total.toFixed(1)}` : "-"}
+              </div>
+            </div>
+            <div className="p-2.5 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
+              <div className="text-[10.5px]" style={{ color: "var(--muted)" }}>Implied Return</div>
+              <div className="font-mono font-bold mt-0.5" style={{ color: "var(--pos)" }}>
+                {impliedReturn != null ? `${impliedReturn.toFixed(1)}% / ปี` : "–"}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:col-span-7">
+          <StockChartCard
+            symbol={activePreset.sym}
+            yahooSym={activePreset.yahooSym}
+            fairValueLine={results.base?.total}
+            compact
+          />
+        </div>
       </div>
 
       {/* 3 Scenario Sliders */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {(
           [
-            { key: "bear", title: "Bear", sub: "กรณีแย่", color: "var(--neg)" },
-            { key: "base", title: "Base", sub: "กรณีฐาน", color: "var(--teal)" },
-            { key: "bull", title: "Bull", sub: "กรณีดี", color: "var(--pos)" },
+            { key: "bear", title: "Bear", color: "var(--neg)" },
+            { key: "base", title: "Base", color: "var(--teal)" },
+            { key: "bull", title: "Bull", color: "var(--pos)" },
           ] as const
         ).map((item) => {
           const v = results[item.key];
           const diff = v && price > 0 ? (v.total / price - 1) * 100 : null;
           const a = sc[item.key];
           return (
-            <div key={item.key} className="t2-card rounded-xl p-4 space-y-3" style={{ borderTop: `3px solid ${item.color}` }}>
-              <div className="flex justify-between items-baseline">
-                <h3 className="text-sm font-bold">{item.title} <span className="text-xs font-normal" style={{ color: "var(--muted)" }}>{item.sub}</span></h3>
+            <div key={item.key} className="t2-card rounded-2xl p-4 space-y-2.5" style={{ borderTop: `3px solid ${item.color}` }}>
+              <div className="flex justify-between items-center">
+                <h3 className="text-sm font-bold">{item.title}</h3>
                 {diff != null && (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold" style={{ background: diff >= 0 ? "var(--pos-soft)" : "var(--neg-soft)", color: diff >= 0 ? "var(--pos)" : "var(--neg)" }}>
-                    {diff >= 0 ? "ถูกกว่า " : "แพงกว่า "}{Math.abs(diff).toFixed(1)}%
+                  <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold font-mono" style={{ background: diff >= 0 ? "var(--pos-soft)" : "var(--neg-soft)", color: diff >= 0 ? "var(--pos)" : "var(--neg)" }}>
+                    {diff >= 0 ? "+" : ""}{diff.toFixed(1)}%
                   </span>
                 )}
               </div>
               <div className="text-2xl font-bold font-mono" style={{ color: item.color }}>
                 {v ? `${activePreset.ccy}${v.total.toFixed(2)}` : "–"}
               </div>
-              <div className="space-y-2 text-xs">
+              <div className="space-y-1.5 text-xs">
                 <div>
-                  <div className="flex justify-between"><span>ปันผลโต 5 ปีแรก (g1)</span><strong className="font-mono">{a.g1 > 0 ? "+" : ""}{a.g1.toFixed(1)}%</strong></div>
+                  <div className="flex justify-between"><span>โต 5 ปี (g1)</span><strong className="font-mono">{a.g1 > 0 ? "+" : ""}{a.g1.toFixed(1)}%</strong></div>
                   <input type="range" min={-5} max={12} step={0.5} value={a.g1} onChange={(e) => setSc({ ...sc, [item.key]: { ...a, g1: parseFloat(e.target.value) } })} className="w-full" />
                 </div>
                 <div>
-                  <div className="flex justify-between"><span>ปันผลโตระยะยาว (g∞)</span><strong className="font-mono">{a.gt > 0 ? "+" : ""}{a.gt.toFixed(1)}%</strong></div>
+                  <div className="flex justify-between"><span>ระยะยาว (g∞)</span><strong className="font-mono">{a.gt > 0 ? "+" : ""}{a.gt.toFixed(1)}%</strong></div>
                   <input type="range" min={0} max={5} step={0.5} value={a.gt} onChange={(e) => setSc({ ...sc, [item.key]: { ...a, gt: parseFloat(e.target.value) } })} className="w-full" />
                 </div>
                 <div>
-                  <div className="flex justify-between"><span>ผลตอบแทนที่ต้องการ (k)</span><strong className="font-mono">{a.k.toFixed(1)}%</strong></div>
+                  <div className="flex justify-between"><span>ผลตอบแทน (k)</span><strong className="font-mono">{a.k.toFixed(1)}%</strong></div>
                   <input type="range" min={6} max={15} step={0.5} value={a.k} onChange={(e) => setSc({ ...sc, [item.key]: { ...a, k: parseFloat(e.target.value) } })} className="w-full" />
                 </div>
               </div>
@@ -255,9 +301,11 @@ export default function DdmPanel({ holdings, initialSym }: { holdings: StockHold
       </div>
 
       {/* PV vs Terminal Value Bar + Sensitivity 5x5 */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-6 t2-card rounded-xl p-4 space-y-3">
-          <h3 className="text-sm font-bold">สัดส่วนมูลค่า (ปันผล 5 ปีแรก vs หลังปีที่ 5) เทียบราคาตลาด</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <div className="lg:col-span-6 t2-card rounded-2xl p-4 space-y-3">
+          <h3 className="text-sm font-bold flex items-center gap-1.5">
+            <BarChart3 className="w-4 h-4" style={{ color: "var(--teal-ink)" }} /> PV 5 ปี vs Terminal Value
+          </h3>
           <div className="relative pt-6 space-y-3">
             {(["bear", "base", "bull"] as const).map((k) => {
               const v = results[k];
@@ -265,12 +313,12 @@ export default function DdmPanel({ holdings, initialSym }: { holdings: StockHold
               const pvW = v ? (v.pv / v.total) * 100 : 0;
               const col = k === "bear" ? "var(--neg)" : k === "bull" ? "var(--pos)" : "var(--teal)";
               return (
-                <div key={k} className="grid grid-cols-[48px_1fr] items-center gap-2 text-xs">
+                <div key={k} className="grid grid-cols-[44px_1fr] items-center gap-2 text-xs">
                   <span className="font-bold uppercase">{k}</span>
                   <div className="relative h-6 rounded overflow-hidden" style={{ background: "var(--surface-2)" }}>
                     <div className="h-full flex" style={{ width: `${w}%` }}>
                       <div style={{ width: `${pvW}%`, background: col }} />
-                      <div style={{ width: `${100 - pvW}%`, background: col, opacity: 0.42 }} />
+                      <div style={{ width: `${100 - pvW}%`, background: col, opacity: 0.4 }} />
                     </div>
                     <span className="absolute right-2 top-1/2 -translate-y-1/2 font-mono font-bold text-[11px]">
                       {v ? `${activePreset.ccy}${v.total.toFixed(2)}` : "-"}
@@ -280,7 +328,7 @@ export default function DdmPanel({ holdings, initialSym }: { holdings: StockHold
               );
             })}
             {price > 0 && (
-              <div className="pointer-events-none absolute top-0 bottom-0 left-[56px] right-0">
+              <div className="pointer-events-none absolute top-0 bottom-0 left-[52px] right-0">
                 <div className="absolute top-5 bottom-0 border-l-2 border-dashed" style={{ left: `${Math.min(96, (price / maxBar) * 100)}%`, borderColor: "var(--ink)" }} />
                 <div className="absolute top-0 -translate-x-1/2 text-[11px] font-mono font-bold whitespace-nowrap" style={{ left: `${Math.min(85, Math.max(12, (price / maxBar) * 100))}%` }}>
                   ตลาด {activePreset.ccy}{price.toFixed(2)}
@@ -288,13 +336,14 @@ export default function DdmPanel({ holdings, initialSym }: { holdings: StockHold
               </div>
             )}
           </div>
-          <p className="text-[11px]" style={{ color: "var(--muted)" }}>
-            สีเข้ม = มูลค่าปัจจุบันของปันผล 5 ปีแรก • สีอ่อน = มูลค่าปัจจุบันของปันผลหลังปีที่ 5 (Terminal Value)
-          </p>
+          <div className="flex gap-3 text-[10.5px]" style={{ color: "var(--muted)" }}>
+            <span>■ เข้ม = ปันผล 5 ปีแรก</span>
+            <span>■ อ่อน = หลังปีที่ 5 (TV)</span>
+          </div>
         </div>
 
-        <div className="lg:col-span-6 t2-card rounded-xl p-4 space-y-2 overflow-x-auto">
-          <h3 className="text-sm font-bold">ตารางความอ่อนไหวกรณีฐาน (k ↓ · g ระยะยาว →)</h3>
+        <div className="lg:col-span-6 t2-card rounded-2xl p-4 space-y-2 overflow-x-auto">
+          <h3 className="text-sm font-bold">Sensitivity Matrix (k ↓ · g∞ →)</h3>
           <table className="w-full text-xs font-mono">
             <thead>
               <tr style={{ background: "var(--teal-soft)", color: "var(--strong)" }}>
@@ -329,7 +378,6 @@ export default function DdmPanel({ holdings, initialSym }: { holdings: StockHold
               ))}
             </tbody>
           </table>
-          <p className="text-[11px]" style={{ color: "var(--muted)" }}>ช่องเขียว = มูลค่าสูงกว่าราคาตลาด • ช่องแดง = ต่ำกว่า • กรอบเข้ม = ใกล้กรณีฐานปัจจุบันที่สุด</p>
         </div>
       </div>
     </section>
